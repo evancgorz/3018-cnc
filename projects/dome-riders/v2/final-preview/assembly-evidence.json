@@ -1,0 +1,12 @@
+{
+  "base_native_sha256": "007e7196f78cba6005b03d6a4138b6502a7e44870f0ae4917c5813023e445e37",
+  "refined_native_sha256": "5bc8c439d4f0cab9d7b7c03d56c46ffbdf603a29e8f6352bbe6399dc8c80d334",
+  "scoring_native_sha256": "d108553380281d2df5880665c5912172042b2d06a1451094735323cfac4bed1d",
+  "replaced_one_based_stages": [
+    1,
+    3,
+    8,
+    9
+  ],
+  "unchanged_stages_checked_against_original_plan": true
+}

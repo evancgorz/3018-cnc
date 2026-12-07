@@ -50,28 +50,27 @@ class _FakeConnection:
     connected = True
 
 
-def test_result_dialog_is_manual_and_has_explicit_remove_then_continue_flow() -> None:
+def test_result_dialog_confirms_plate_removal_without_requesting_motion() -> None:
     root = Path(__file__).parents[1] / "src" / "ttc3018_control" / "qt" / "qml"
     main_qml = (root / "Main.qml").read_text(encoding="utf-8")
     dialog_qml = (root / "ZProbeResultDialog.qml").read_text(encoding="utf-8")
 
     assert "ZProbeResultDialog {" in main_qml
-    assert 'continue_z_probe_to_surface(transactionId)' in main_qml
+    assert "onRemovalConfirmed: if (appViewModel) appViewModel.acknowledge_z_touch_plate_removed()" in main_qml
     assert 'state !== "waiting-removal"' in main_qml
     assert "zProbeDismissedTransactionKey" in main_qml
     assert "zProbeDismissedBackendSession" in main_qml
     assert "zProbeLastFailureKey" in main_qml
     assert "continuationStateOnReconnect" in main_qml
     assert "toastTimer.restart()" in main_qml
-    assert "Remove the touch puck and probe clip" in dialog_qml
-    assert 'text: "Continue to work Z0"' in dialog_qml
+    assert "Remove the touch plate and clip" in dialog_qml
+    assert 'text: "Plate and clip removed"' in dialog_qml
     assert "measured_machine_z" in dialog_qml
     assert "plate_thickness" in dialog_qml
-    assert "spindle stays off" in dialog_qml
-    assert "X/Y stay unchanged" in dialog_qml
-    assert 'dialog.continueRequested(String(dialog.completionSnapshot.transaction_id || ""))' in dialog_qml
+    assert "The bit stays raised" in dialog_qml
+    assert "your XY zero stays the same" in dialog_qml
+    assert "dialog.removalConfirmed()" in dialog_qml
     assert "continue_z_probe_to_surface" not in dialog_qml
-    assert "acknowledge_z_touch_plate_removed()" not in main_qml
     assert 'z_touch_plate_status === "remove plate"' not in main_qml
     rose = main_qml.split("id: xyJogPad", 1)[1].split("ColumnLayout { objectName: \"zJogControls\"", 1)[0]
     for name in ("jogStepYPlus", "jogStepXMinus", "jogStepXPlus", "jogStepYMinus"):
@@ -344,6 +343,10 @@ def test_pending_removal_dialog_is_shown_from_backend_snapshot(qapp, tmp_path: P
         assert dialog is not None
         qapp.processEvents()
         root_object.setProperty("visible", True)
+        root_object.setProperty("guidedIndex", 5)
+        qapp.processEvents()
+        assert dialog.property("visible") is False
+        root_object.setProperty("guidedIndex", 3)
         qapp.processEvents()
         assert dialog.property("visible") is True
         assert root_object.property("zProbeDismissedTransactionKey") == ""
@@ -367,6 +370,7 @@ def test_pending_removal_dialog_opens_when_backend_snapshot_changes(qapp, tmp_pa
     view_model._timer.stop()
     try:
         root_object = engine.rootObjects()[0]
+        view_model.select_guided_step(3)
         dialog = root_object.findChild(QObject, "zProbeResultDialog")
         assert dialog is not None
         assert dialog.property("visible") is False

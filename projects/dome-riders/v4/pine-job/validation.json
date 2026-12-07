@@ -1,0 +1,16 @@
+[
+  {
+    "file": "dome-riders-v4-flat-bit.nc",
+    "sha256": "9dfeb23eb8668704776a68cad924577f9c8945d87659819db2b5c0bd10e85b6a",
+    "commands": 853,
+    "sidecar": "matched",
+    "review_only": true
+  },
+  {
+    "file": "dome-riders-v4-vbit.nc",
+    "sha256": "5ffda5983b4e27da3ed9f57dbe40628f2be2eec0ac890078c3a9d3b41b23b80e",
+    "commands": 81754,
+    "sidecar": "matched",
+    "review_only": true
+  }
+]

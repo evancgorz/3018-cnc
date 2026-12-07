@@ -28,6 +28,12 @@ from PySide6.QtCore import QObject, QUrl, Qt
 from PySide6.QtTest import QTest
 
 
+@pytest.fixture(autouse=True)
+def _isolated_gui_data_root(tmp_path, monkeypatch):
+    """Default-root GUI tests must never write the operator's real data."""
+    monkeypatch.chdir(tmp_path)
+
+
 class _FakeConnection:
     connected = True
 
@@ -56,6 +62,19 @@ def test_qt_shell_loads(qapp) -> None:
     assert roots[0].property("guidedIndex") == 1
     assert not roots[0].icon().isNull()
     assert view_model.connection_text == "Disconnected"
+
+
+def test_connection_dialog_offers_usb_and_twin_without_wifi(qapp, tmp_path):
+    engine, view_model = build_engine(visible=False, root=tmp_path)
+    roots = engine.rootObjects()
+    root = roots[0]
+    combo = root.findChild(QObject, 'connectionTransport')
+    assert combo.property('count') == 2
+    combo.setProperty('currentIndex', 0)
+    assert combo.property('currentText') == 'USB serial'
+    combo.setProperty('currentIndex', 1)
+    assert combo.property('currentText') == 'Virtual Machine (Digital Twin)'
+    view_model.close()
 
 
 def test_build_engine_accepts_preconstructed_controller_for_isolated_validation(qapp, tmp_path) -> None:
@@ -151,6 +170,9 @@ def test_loading_new_job_clears_previous_failure_issue(qapp, tmp_path) -> None:
     view_model._emit_state()
     assert view_model.has_issue
     assert view_model.issue_title == "Job stopped"
+    view_model.dismiss_issue()
+    view_model._emit_state()
+    assert not view_model.has_issue
 
     controller.load_generated("G21 G90\nG1 X2 F100\n", "replacement.gcode")
     view_model._emit_state()
@@ -504,7 +526,7 @@ def test_simulator_inspection_is_expert_only_in_the_offscreen_header(qapp, tmp_p
             assert root.width() == width and root.height() == height
             assert issue_banner.property("x") == 18
             assert issue_banner.property("width") > 0
-            assert issue_banner.property("y") == 198
+            assert issue_banner.property("y") == 18
         view_model.set_expert_mode(True)
         qapp.processEvents()
         assert simulator_button.property("visible") is True
@@ -540,7 +562,7 @@ def test_simulation_safety_capabilities_are_public_and_fail_closed(qapp, tmp_pat
     assert "Preview Auto XYZ calibration plate (commissioning required)" in qml
     assert "enabled: appViewModel && appViewModel.simulation_auto_xyz_available" in qml
     assert '"Stock metrics " + (appViewModel ? appViewModel.simulation_stock_metrics_json : "{}")' in qml
-    assert 'RowLayout { visible: appViewModel && appViewModel.job_active' in qml
+    assert 'enabled: appViewModel && appViewModel.job_active' in qml
     assert 'text: "Pause"; onClicked: appViewModel.pause_job()' in qml
     assert 'text: "Resume"; onClicked: appViewModel.resume_job()' in qml
     assert 'text: "Abort"; dangerous: true; onClicked: appViewModel.abort_job()' in qml
@@ -727,7 +749,7 @@ def test_qt_auto_connects_to_last_successful_usb_endpoint(qapp, tmp_path) -> Non
     assert controller.settings.preferred_transport == "USB serial"
 
 
-def test_qt_auto_connects_to_last_successful_wifi_endpoint(qapp, tmp_path) -> None:
+def test_qt_migrates_saved_wifi_to_usb_without_attempting_wifi(qapp, tmp_path) -> None:
     from ttc3018_control.application.connection_service import ConnectionOutcome
     from ttc3018_control.application.state import ConnectionMode
     from ttc3018_control.connection_settings import ConnectionSettings, ConnectionSettingsStore
@@ -737,6 +759,7 @@ def test_qt_auto_connects_to_last_successful_wifi_endpoint(qapp, tmp_path) -> No
     )
     controller = ApplicationController(tmp_path)
     attempts: list[tuple[str, int]] = []
+    controller.usb_ports = lambda: []
 
     def begin_wifi(host: str, port: int) -> ConnectionOutcome:
         attempts.append((host, port))
@@ -747,8 +770,99 @@ def test_qt_auto_connects_to_last_successful_wifi_endpoint(qapp, tmp_path) -> No
 
     view_model._auto_connect_last()
 
-    assert attempts == [("192.168.86.36", 23)]
-    assert view_model.preferred_transport == "Wi-Fi TCP"
+    assert attempts == []
+    assert view_model.preferred_transport == "USB serial"
+
+
+@pytest.mark.parametrize("axes", ["X", "Y", "Z", "XYZ"])
+def test_manual_zero_stays_on_machine_setup(qapp, tmp_path, axes) -> None:
+    controller = ApplicationController(tmp_path)
+    controller.set_transport_for_testing(_FakeConnection())
+    controller.apply_status(GrblStatus(
+        "Idle", machine_position=Position(0, 0, 0),
+        work_offset=Position(0, 0, 0), spindle=0))
+    controller.session.envelope.establish(Position(0, 0, 0), controller.profile)
+    controller.session.work_zero_confirmed = True
+    controller.set_work_zero = lambda requested: SimpleNamespace(accepted=True, message="Work zero saved")
+    view_model = ControllerViewModel(controller)
+    try:
+        view_model.select_guided_step(3)
+        assert view_model._workflow().steps[3].continuable
+        view_model._guided_completion_pending = 3
+        view_model.set_work_zero(axes)
+        view_model._emit_state()
+        assert view_model.guided_step == 3
+        assert view_model._guided_completion_pending is None
+    finally:
+        view_model.close()
+
+
+def test_active_job_disables_start_even_with_stale_ready_flag(qapp, tmp_path, monkeypatch):
+    controller = ApplicationController(tmp_path)
+    controller.load_generated("G21 G90\nG1 X1 F100\n", "active.nc")
+    view_model = ControllerViewModel(controller)
+    try:
+        view_model._review_acknowledged = True
+        view_model._guided_preflight_confirmed = True
+        controller.job.streamer.state = "running"
+        monkeypatch.setattr(ApplicationController, "can_start_job", property(lambda self: True))
+        assert controller.job_active
+        assert not view_model.start_job_action_ready
+        assert view_model.start_job_block_reason == "A job is already active."
+    finally:
+        view_model.close()
+
+
+def test_job_plot_controls_work_on_review_page(qapp, tmp_path):
+    from PySide6.QtCore import QPointF
+
+    controller = ApplicationController(tmp_path)
+    engine, view_model = build_engine(application=controller, auto_connect=False, visible=False)
+    root = engine.rootObjects()[0]
+    try:
+        root.resize(1180, 720)
+        root.show()
+        path = tmp_path / "layers.nc"
+        path.write_text("G21 G90\nG0 Z3\nG1 X20 Y20 Z1 F100\n")
+        view_model.load_gcode_file(QUrl.fromLocalFile(str(path)))
+        view_model.select_guided_step(5)
+        qapp.processEvents()
+        plot = root.findChildren(QObject, "jobPreview")[0]
+
+        def click(name):
+            button = root.findChildren(QObject, name)[0]
+            point = button.mapToScene(QPointF(button.width() / 2, button.height() / 2)).toPoint()
+            QTest.mouseClick(root, Qt.MouseButton.LeftButton, pos=point)
+            qapp.processEvents()
+
+        assert plot.property("showCuttingPath")
+        click("showCuttingPath")
+        assert not plot.property("showCuttingPath")
+        click("showCuttingPath")
+        assert plot.property("showCuttingPath")
+        click("showRapidPaths")
+        assert not plot.property("showRapidPaths")
+        click("showCurrentLayer")
+        assert not plot.property("showCurrentLayer")
+        click("plotZoomIn")
+        assert plot.property("zoomFactor") == 1.25
+        click("plotFit")
+        assert plot.property("zoomFactor") == 1
+        controller.job.streamer.state = "running"
+        view_model._emit_state()
+        run_tab = root.findChildren(QObject, "guidedStep6")[0]
+        assert run_tab.property("text") == "Running"
+        assert run_tab.property("enabled")
+        view_model.select_guided_step(6)
+        qapp.processEvents()
+        assert not run_tab.property("enabled")
+        assert not root.findChildren(QObject, "startJob")[0].property("enabled")
+        view_model.select_guided_step(5)
+        qapp.processEvents()
+        assert run_tab.property("enabled")
+    finally:
+        view_model.close()
+        root.close()
 
 
 def test_guided_setup_is_state_gated_and_advances_in_order(qapp) -> None:
@@ -922,7 +1036,7 @@ def test_qml_guided_flow_and_creation_flow_are_consolidated() -> None:
     assert 'id: textDialog' not in qml
     assert 'id: plaqueDialog' not in qml
     assert '"Guided Setup"]' not in qml
-    assert 'PineLiveCard { Layout.fillWidth: true; palette: window.palette }' in qml
+    assert 'PineLiveCard {' not in qml
     assert 'text: "Open Configure"' not in qml
     assert 'objectName: "guidedReviewPage"' in qml
     assert 'objectName: "guidedRunPage"' in qml
@@ -1397,3 +1511,30 @@ def test_qt_live_jog_segments_bounded_each_direction(qapp, axis, direction) -> N
     assert connection.lines[-1] == expected
     vm.stop_live_jog()
     assert connection.realtime[-1] == b"\x85"
+
+
+def test_isometric_json_projection_is_cached_and_tracks_geometry(qapp, tmp_path):
+    import json
+    vm = ControllerViewModel(ApplicationController(tmp_path))
+    vm._step_isometric_faces = [{"loops": [[[float(i), 0, 0] for i in range(2000)]], "kind": "surface"}]
+    first = vm.step_isometric_faces_json
+    assert json.loads(first) == vm.step_isometric_faces
+    assert vm.step_isometric_faces_json is first
+    vm._step_isometric_faces = []
+    assert vm.step_isometric_faces_json == "[]"
+    vm._step_isometric_paths = [{"points": [[0,0,0]], "kind": "profile"}]
+    assert json.loads(vm.step_isometric_paths_json) == vm.step_isometric_paths
+    vm.close()
+
+
+def test_canvas_strokes_use_cached_plain_data_and_cheap_counts(qapp, tmp_path):
+    import json
+    vm = ControllerViewModel(ApplicationController(tmp_path))
+    vm._preview_strokes = [[[i, i] for i in range(5000)]]
+    first = vm.preview_strokes_json
+    assert vm.preview_stroke_count == 1
+    assert json.loads(first) == vm.preview_strokes
+    assert vm.preview_strokes_json is first
+    vm._preview_strokes = []
+    assert vm.preview_stroke_count == 0 and vm.preview_strokes_json == '[]'
+    vm.close()

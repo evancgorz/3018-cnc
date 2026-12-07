@@ -117,7 +117,7 @@ def test_toolpath_canvas_displays_raster_without_unavailable_notice() -> None:
 
     assert 'objectName: "largeJobRasterPreview"' in canvas
     assert "appViewModel.preview_image_url" in canvas
-    assert "preview_strokes.length === 0 && appViewModel.preview_image_url.length === 0" in canvas
+    assert "preview_stroke_count === 0 && appViewModel.preview_image_url.length === 0" in canvas
     assert "preview_image_note" in canvas
     assert 'label: "All moves · raster"' in canvas
     # Overlay coordinates must follow both PreserveAspectFit centering and the

@@ -1,0 +1,19 @@
+{
+  "sample_spacing_mm": 0.1,
+  "highlight_depths_mm": {
+    "right nostril": 0.1,
+    "near lower lid": 0.1,
+    "far lower lid": 0.1,
+    "near catchlight": 0.1,
+    "far upper lid": 0.1,
+    "far catchlight": 0.1,
+    "left nostril": 0.1
+  },
+  "main_field_sample_mm": 0.22,
+  "minimum_tab_cores_mm": [
+    1.25,
+    1.25,
+    1.25,
+    1.25
+  ]
+}

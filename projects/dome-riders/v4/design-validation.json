@@ -1,0 +1,16 @@
+{
+  "aircraft_only_stroke_widths_changed": true,
+  "flat_engraving_stages": 0,
+  "flat_max_stepdown_mm": 0.35,
+  "flat_feed_mm_min": 90,
+  "flat_plunge_mm_min": 25,
+  "tabs": 4,
+  "retained_tab_thickness_mm": 1,
+  "breakthrough_mm": 0.35,
+  "main_engraving_mm": 0.6,
+  "ring_engraving_mm": 0.3,
+  "prop_raised_outline_extra_each_side_mm": {
+    "far": 0.23475,
+    "near": 0.273875
+  }
+}

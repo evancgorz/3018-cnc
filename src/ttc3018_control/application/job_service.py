@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 import time
 from typing import Callable, Sequence
@@ -20,13 +21,16 @@ class JobService:
 
     DEFAULT_RX_CAPACITY = 127
     MAX_REPORTED_RX_CAPACITY = 4096
-    # The DLC32 advertises roughly 1.2 KB, but its ESP32 TCP-to-GRBL bridge can
-    # become unreliable when a desktop sender fills that window to its edge in
-    # one burst. 512 bytes keeps substantially more than the 15-slot motion
-    # planner supplied while retaining ample bridge and status-report headroom.
-    MAX_STREAM_WINDOW = 512
+    # Limit bursts into the DLC32 TCP bridge independently of the controller's
+    # advertised RX capacity. Do not use this limit to infer an empty queue.
+    MAX_STREAM_WINDOW = 256
     REQUIRED_SPINDLE_STOP_ACKS = 2
-    CONTROLLER_SILENCE_TIMEOUT = 3.0
+    # Allow short controller/host scheduling stalls before declaring a lost
+    # connection. Fresh status and all motion guards remain independent.
+    CONTROLLER_SILENCE_TIMEOUT = 10.0
+    ETA_SAMPLE_ACTIVE_SECONDS = 20.0
+    ETA_SAMPLE_NOMINAL_SECONDS = 10.0
+    ETA_SMOOTHING_SECONDS = 120.0
 
     def __init__(
         self,
@@ -55,6 +59,12 @@ class JobService:
         self._clock = clock or time.monotonic
         self._timing_started_at: float | None = None
         self._elapsed_seconds = 0.0
+        self._nominal_seconds: tuple[float, ...] = ()
+        self._original_nominal_seconds: float | None = None
+        self._eta_scale = 1.0
+        self._eta_sample_time = 0.0
+        self._eta_sample_nominal = 0.0
+        self._eta_preamble_commands = 0
         self._last_controller_activity: float | None = None
         self._controller_state: str | None = None
         self._drain_paused = False
@@ -89,6 +99,8 @@ class JobService:
 
     @property
     def estimated_seconds(self) -> float:
+        if self._original_nominal_seconds is not None:
+            return self._original_nominal_seconds
         return self.program.estimated_seconds if self.program is not None else 0.0
 
     @property
@@ -99,9 +111,55 @@ class JobService:
 
     @property
     def remaining_seconds(self) -> float | None:
-        if self.program is None or self.program.estimated_seconds <= 0:
+        if self.display_state == "complete":
+            return 0.0
+        if self.display_state not in {"running", "paused"} or not self._nominal_seconds:
             return None
-        return max(0.0, self.program.estimated_seconds - self.elapsed_seconds)
+        accepted = self.streamer.acknowledged_count
+        remaining = self._nominal_seconds[-1] - self._nominal_seconds[accepted]
+        return remaining * self._eta_scale if remaining > 0 else None
+
+    def _sample_eta(self) -> None:
+        if self.state != "running" or not self._nominal_seconds:
+            return
+        elapsed = self.elapsed_seconds
+        accepted = self.streamer.acknowledged_count
+        nominal = self._nominal_seconds[accepted]
+        if self._eta_preamble_commands:
+            if accepted >= self._eta_preamble_commands:
+                self._eta_preamble_commands = 0
+                self._eta_sample_time = elapsed
+                self._eta_sample_nominal = nominal
+            return
+        active_delta = elapsed - self._eta_sample_time
+        nominal_delta = nominal - self._eta_sample_nominal
+        # ACKs can arrive in bursts and lead the machine's actual position.
+        # Learn from a window of motion, not individual ACKs or setup lines.
+        if active_delta < self.ETA_SAMPLE_ACTIVE_SECONDS or nominal_delta < self.ETA_SAMPLE_NOMINAL_SECONDS:
+            return
+        weight = -math.expm1(-active_delta / self.ETA_SMOOTHING_SECONDS)
+        self._eta_scale += weight * (active_delta / nominal_delta - self._eta_scale)
+        self._eta_sample_time = elapsed
+        self._eta_sample_nominal = nominal
+
+    def timing_checkpoint(self) -> tuple[float, float, float]:
+        """Active elapsed time, measured slowdown and original nominal duration."""
+        return self.elapsed_seconds, self._eta_scale, self.estimated_seconds
+
+    def restore_continuation_timing(self, checkpoint: tuple[float, float, float], preamble_commands: int) -> None:
+        """Carry timing into an authorized suffix without counting reconnect downtime."""
+        self._elapsed_seconds, self._eta_scale, self._original_nominal_seconds = checkpoint
+        self._eta_sample_time = self._elapsed_seconds
+        self._eta_preamble_commands = preamble_commands
+        self._changed()
+
+    def _reset_eta(self) -> None:
+        self._nominal_seconds = ()
+        self._original_nominal_seconds = None
+        self._eta_scale = 1.0
+        self._eta_sample_time = 0.0
+        self._eta_sample_nominal = 0.0
+        self._eta_preamble_commands = 0
 
     def load_program(self, path: Path) -> GCodeProgram:
         self._ensure_program_can_be_loaded()
@@ -135,6 +193,7 @@ class JobService:
         self._pause_requested_status_sequence = None
         self._timing_started_at = None
         self._elapsed_seconds = 0.0
+        self._reset_eta()
         self._last_controller_activity = None
 
     def preflight(self) -> tuple[bool, str]:
@@ -186,7 +245,7 @@ class JobService:
         except ValueError as exc:
             return ActionOutcome(False, f"Job not started — {exc}")
         try:
-            self.streamer.buffer_capacity = self._reported_rx_capacity
+            self.streamer.buffer_capacity = min(self._reported_rx_capacity, self.MAX_STREAM_WINDOW)
             self.streamer.start(commands)
         except (RuntimeError, ValueError) as exc:
             return ActionOutcome(False, f"Job not started — {exc}")
@@ -197,6 +256,9 @@ class JobService:
         self._drain_paused = False
         self._pause_requested_status_sequence = None
         self._elapsed_seconds = 0.0
+        self._reset_eta()
+        if self.program is not None and self.program.commands[:len(commands)] == commands:
+            self._nominal_seconds = self.program.nominal_seconds_by_command[:len(commands) + 1]
         self._timing_started_at = self._clock()
         self._last_controller_activity = self._clock()
         self._changed()
@@ -287,6 +349,8 @@ class JobService:
         handled = self.streamer.handle_response(text)
         if not handled:
             return False
+        if lowered == "ok":
+            self._sample_eta()
         if was_active and self.streamer.state == "complete":
             # Command acknowledgement means accepted, not physically executed.
             # Wait for authoritative Idle before M5 so DLC32 firmware never has
@@ -294,7 +358,13 @@ class JobService:
             self._completion_waiting_for_idle = True
             self._on_notice("Job motion accepted; waiting for GRBL Idle before spindle stop")
         elif was_active and self.streamer.state == "failed":
-            self._fail_closed(self.streamer.error)
+            reason = self.streamer.error
+            index = self.streamer.acknowledged_count
+            if reason.lower().startswith("error:") and index < self.streamer.next_index:
+                command = self.streamer.commands[index]
+                reason = f"{reason} at queued command {index + 1} of {self.streamer.total} — {command}"
+                self.streamer.error = reason
+            self._fail_closed(reason)
         self._changed()
         return True
 
@@ -303,7 +373,7 @@ class JobService:
         self._controller_state = status.state
         self.note_controller_activity()
         reported_capacity = self._rx_capacity_from_status(status)
-        if reported_capacity is not None:
+        if reported_capacity is not None and status.state == "Idle" and not self.active:
             self._reported_rx_capacity = max(self._reported_rx_capacity, reported_capacity)
         # A final acknowledgement only means the line was accepted.  During
         # the controller-drain window the streamer may already report
@@ -349,7 +419,7 @@ class JobService:
                 self._changed()
                 return
             self._return_waiting_for_idle = False
-            self._on_notice("Job complete; spindle stopped and GRBL Idle, returning to work zero")
+            self._on_notice("Job complete; spindle stopped and GRBL Idle, preparing return home")
             self._on_ready_to_return()
             self._changed()
 
@@ -387,11 +457,14 @@ class JobService:
             f"controller produced no responses for {silent_for:.1f} seconds during the job; "
             "connection or controller power may have been lost"
         )
+        self.fail_transport(reason)
+        return reason
+
+    def fail_transport(self, reason: str) -> None:
         self.streamer.fail(reason)
         self._fail_closed(reason)
         self._last_controller_activity = None
         self._changed()
-        return reason
 
     @classmethod
     def _rx_capacity_from_status(cls, status: GrblStatus) -> int | None:
@@ -415,7 +488,7 @@ class JobService:
         usable = free_bytes - 1
         if usable < cls.DEFAULT_RX_CAPACITY or usable > cls.MAX_REPORTED_RX_CAPACITY:
             return None
-        return min(usable, cls.MAX_STREAM_WINDOW)
+        return usable
 
     def _status_proves_empty_rx(self, status: GrblStatus) -> bool:
         """Return whether Bf proves no transmitted job bytes remain queued."""
@@ -429,7 +502,8 @@ class JobService:
             planner_free, rx_free = (int(part) for part in parts)
         except ValueError:
             return False
-        return planner_free > 0 and rx_free >= self.MAX_STREAM_WINDOW
+        return (self._reported_rx_capacity > self.DEFAULT_RX_CAPACITY
+                and planner_free > 0 and rx_free > self._reported_rx_capacity)
 
     def _changed(self) -> None:
         self._on_change()
@@ -456,7 +530,7 @@ class JobService:
             # spindle output off and invalidates position trust.
             self._send_realtime(REALTIME_HOLD)
             self._send_realtime(REALTIME_SOFT_RESET)
-        except RuntimeError as exc:
+        except (RuntimeError, OSError) as exc:
             self._on_notice(
                 f"Job failed — emergency stop command could not be sent ({exc}); remove machine power"
             )

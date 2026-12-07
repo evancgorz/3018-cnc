@@ -1,6 +1,8 @@
 Background offline CAM worker
 =============================
 
+This worker replays legacy Pine CAM specs. Use the [FreeCAD CAM workflow](FREECAD_CAM.md) for new jobs.
+
 The agent CAM worker runs in a detached local process. It receives no backend client and does not read or change machine state. Each submission snapshots its JSON spec and declared source into a new UUID directory. The spec's source path is rewritten to point at that copied file, so later project edits do not alter queued work. Specs are limited to 1 MiB and source files to 64 MiB. At most four active jobs are accepted per run root.
 
 Submit, inspect, cancel, or retry a job from the repository root:

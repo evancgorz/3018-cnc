@@ -1,0 +1,22 @@
+{
+  "maximum_engraving_radius_mm_conservative": 48.485752621720714,
+  "minimum_full_height_rim_width_mm_conservative": 1.5142473782792862,
+  "flat_sweep_outside_approved_setback_mm2": 0.0,
+  "flat_sweep_airplane_overlap_mm2": 0.0,
+  "remaining_stock_below_main_recess_mm": 2.65,
+  "tab_top_z_mm": -2.25,
+  "outside_edge_scoring": false,
+  "maximum_depths_mm": [
+    -0.6,
+    -0.6,
+    -0.6,
+    -0.3,
+    -0.6,
+    -0.6,
+    -3.6,
+    -3.599999,
+    -3.599999
+  ],
+  "motion_only_seconds": 16431.470550552593,
+  "sampling_note": "Flat buffers include 0.005 mm inflation; radial bound includes 0.005 mm arc allowance."
+}

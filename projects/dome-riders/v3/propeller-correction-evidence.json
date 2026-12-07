@@ -1,0 +1,59 @@
+{
+  "aircraft_change": "Single lower-right blade occlusion mask; removing wrapper/mask restores V2 XML exactly",
+  "other_preserved_layers_verified": [
+    "02-sun-rays.svg",
+    "03-water.svg",
+    "05-palm-refined.svg",
+    "06-sailboat-refined.svg",
+    "07-hanging-tab.svg"
+  ],
+  "stage_changes": [
+    {
+      "stage": 1,
+      "changed_keys": []
+    },
+    {
+      "stage": 2,
+      "changed_keys": [
+        "regions"
+      ]
+    },
+    {
+      "stage": 3,
+      "changed_keys": [
+        "regions"
+      ]
+    },
+    {
+      "stage": 4,
+      "changed_keys": [
+        "regions"
+      ]
+    },
+    {
+      "stage": 5,
+      "changed_keys": [
+        "regions"
+      ]
+    },
+    {
+      "stage": 6,
+      "changed_keys": [
+        "regions"
+      ]
+    },
+    {
+      "stage": 7,
+      "changed_keys": []
+    },
+    {
+      "stage": 8,
+      "changed_keys": []
+    },
+    {
+      "stage": 9,
+      "changed_keys": []
+    }
+  ],
+  "machining_settings_unchanged": true
+}

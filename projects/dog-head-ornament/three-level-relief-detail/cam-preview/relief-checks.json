@@ -1,0 +1,48 @@
+{
+  "sampling_mm": 0.1,
+  "tab_centers_retained_mm": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "added_grooves": {
+    "left ear fold": {
+      "deepest_sample_mm": 0.55,
+      "percent_at_least_0.50_mm_deep": 70.0
+    },
+    "right ear fold": {
+      "deepest_sample_mm": 0.55,
+      "percent_at_least_0.50_mm_deep": 71.4
+    },
+    "left brow": {
+      "deepest_sample_mm": 0.55,
+      "percent_at_least_0.50_mm_deep": 65.1
+    },
+    "right brow": {
+      "deepest_sample_mm": 0.55,
+      "percent_at_least_0.50_mm_deep": 67.9
+    },
+    "forehead brindle": {
+      "deepest_sample_mm": 0.55,
+      "percent_at_least_0.50_mm_deep": 70.8
+    },
+    "right temple": {
+      "deepest_sample_mm": 0.55,
+      "percent_at_least_0.50_mm_deep": 70.5
+    },
+    "right cheek": {
+      "deepest_sample_mm": 0.55,
+      "percent_at_least_0.50_mm_deep": 69.0
+    },
+    "upper muzzle mark": {
+      "deepest_sample_mm": 0.55,
+      "percent_at_least_0.50_mm_deep": 64.0
+    },
+    "lower muzzle mark": {
+      "deepest_sample_mm": 0.55,
+      "percent_at_least_0.50_mm_deep": 60.8
+    }
+  },
+  "caveat": "Sampled cutter geometry only. Finish durability requires a same-stock sanding test."
+}

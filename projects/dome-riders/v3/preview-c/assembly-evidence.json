@@ -1,0 +1,37 @@
+{
+  "previous_report_sha256": "1f476e08104fe517441c9b8f3e22dc772f75e0c9a2804b39ed5252ed6fdc18d1",
+  "stages": [
+    {
+      "reused": true
+    },
+    {
+      "reused": false,
+      "report_sha256": "8675f626906491dbcb898d369fea8a40b25ced4b4c50bf3bbccabb9b2c2c829f"
+    },
+    {
+      "reused": false,
+      "report_sha256": "02d3ff4a01bec0a52a70e9fcc6dc9a512349fb97ea10af6188814f41907a27b3"
+    },
+    {
+      "reused": false,
+      "report_sha256": "4ec98822e4f073b124fc73a4e048f18f06f7acba1ad60c5df371b8f88281cee7"
+    },
+    {
+      "reused": false,
+      "report_sha256": "f9f8b7049fb4826e5a9076cad5024699255c471b0e98c87157905ee369082283"
+    },
+    {
+      "reused": false,
+      "report_sha256": "c3ccf110ee67455d92ebddcac92fede308d2494797799228712690c3012e4610"
+    },
+    {
+      "reused": true
+    },
+    {
+      "reused": true
+    },
+    {
+      "reused": true
+    }
+  ]
+}

@@ -52,6 +52,8 @@ class GCodeProgram:
     estimated_seconds: float = 0.0
     source_sha256: str = ""
     header_comments: tuple[str, ...] = ()
+    # Prefix sums indexed by the number of accepted commands, including setup.
+    nominal_seconds_by_command: tuple[float, ...] = ()
 
 
 class GCodeError(ValueError):
@@ -87,7 +89,7 @@ def parse_gcode(
     absolute = True
     motion = 0
     feed: float | None = None
-    dwell_seconds = 0.0
+    nominal_seconds = [0.0]
     points = [position]
     header_comments: list[str] = []
 
@@ -148,11 +150,11 @@ def parse_gcode(
             if not math.isfinite(feed) or feed <= 0:
                 raise GCodeError(f"line {line_number}: feed must be finite and greater than zero")
 
+        dwell = 0.0
         if 4 in [_number_code(value) for value in words.get("G", [])]:
             dwell = words.get("P", [0.0])[-1]
             if not math.isfinite(dwell) or dwell < 0:
                 raise GCodeError(f"line {line_number}: dwell must be finite and nonnegative")
-            dwell_seconds += dwell
 
         target = Point(
             _target(position.x, words.get("X"), absolute),
@@ -160,6 +162,7 @@ def parse_gcode(
             _target(position.z, words.get("Z"), absolute),
         )
         has_axis = any(axis in words for axis in "XYZ")
+        previous_segment_count = len(segments)
         if has_axis:
             if motion in {2, 3}:
                 if "R" in words or not ({"I", "J"} & words.keys()):
@@ -177,6 +180,16 @@ def parse_gcode(
             position = target
 
         commands.append(" ".join(line.split()))
+        seconds = dwell
+        for index in range(previous_segment_count, len(segments)):
+            segment = segments[index]
+            distance = math.dist(
+                (segment.start.x, segment.start.y, segment.start.z),
+                (segment.end.x, segment.end.y, segment.end.z),
+            )
+            effective_feed = 3000.0 if segment.rapid else (segment.feed or 300.0)
+            seconds += distance / effective_feed * 60.0
+        nominal_seconds.append(nominal_seconds[-1] + seconds)
 
     if not commands:
         raise GCodeError("The file contains no executable G-code")
@@ -185,22 +198,15 @@ def parse_gcode(
 
     minimum = Point(*(min(getattr(point, axis) for point in points) for axis in "xyz"))
     maximum = Point(*(max(getattr(point, axis) for point in points) for axis in "xyz"))
-    estimated_seconds = dwell_seconds
-    for segment in segments:
-        distance = math.dist(
-            (segment.start.x, segment.start.y, segment.start.z),
-            (segment.end.x, segment.end.y, segment.end.z),
-        )
-        effective_feed = 3000.0 if segment.rapid else (segment.feed or 300.0)
-        estimated_seconds += distance / effective_feed * 60.0
     return GCodeProgram(
         path or Path("<memory>"),
         tuple(commands),
         tuple(segments),
         Bounds(minimum, maximum),
-        estimated_seconds,
+        nominal_seconds[-1],
         source_sha256 or hashlib.sha256(text.encode("utf-8")).hexdigest(),
         tuple(header_comments),
+        tuple(nominal_seconds),
     )
 
 

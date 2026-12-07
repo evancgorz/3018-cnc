@@ -94,7 +94,6 @@ class ControllerViewModel(QObject):
         self.application.bind_callbacks(
             on_notice=self._set_notice,
             on_change=self._emit_state,
-            on_ready_to_return=self.return_to_work_zero,
         )
         self._workspace_index = 0
         self._auto_connect_started = False
@@ -534,6 +533,12 @@ class ControllerViewModel(QObject):
     def issue_actions(self) -> list[str]:
         return list(self._issue.actions) if self._issue else []
 
+    @Slot()
+    def dismiss_issue(self) -> None:
+        if self._issue is not None:
+            self._issue = None
+            self.issues_changed.emit()
+
     @Property(bool, notify=expert_mode_changed)
     def expert_mode(self) -> bool:
         return self._ui_preferences.expert_mode
@@ -827,6 +832,27 @@ class ControllerViewModel(QObject):
     def automatic_continuation(self) -> dict[str, object]:
         return dict(getattr(self.application, "automatic_continuation", {}) or {})
 
+    @Property("QVariantMap", notify=state_changed)
+    def job_queue(self) -> dict[str, object]:
+        return dict(getattr(self.application, "job_queue", {}) or {})
+
+    @Slot()
+    def cancel_job_queue(self) -> None:
+        cancel = getattr(self.application, "cancel_job_queue", None)
+        if callable(cancel):
+            self._set_notice(cancel().message)
+            self._emit_state()
+
+    @Property(bool, notify=state_changed)
+    def automatic_continuation_available(self) -> bool:
+        return callable(getattr(self.application, "set_automatic_continuation", None))
+
+    @Slot(bool)
+    def set_automatic_continuation(self, enabled: bool) -> None:
+        if self.automatic_continuation_available:
+            self._set_notice(self.application.set_automatic_continuation(enabled).message)
+            self._emit_state()
+
     @Slot()
     def continue_watchdog_home(self) -> None:
         if self.watchdog_recovery.get("can_continue_to_home"):
@@ -919,6 +945,39 @@ class ControllerViewModel(QObject):
     def preview_model_strokes(self) -> list[list[list[float]]]:
         return self._preview_model_strokes
 
+    def _preview_json(self, name: str) -> str:
+        value = getattr(self, "_preview_" + name)
+        cache = self.__dict__.setdefault("_preview_json_cache", {})
+        previous = cache.get(name)
+        if previous is None or previous[0] is not value:
+            previous = (value, json.dumps(value, separators=(",", ":")))
+            cache[name] = previous
+        return previous[1]
+
+    @Property(int, notify=state_changed)
+    def preview_stroke_count(self) -> int:
+        return len(self._preview_strokes)
+
+    @Property(int, notify=preview_changed)
+    def preview_rapid_stroke_count(self) -> int:
+        return len(self._preview_rapid_strokes)
+
+    @Property(str, notify=state_changed)
+    def preview_strokes_json(self) -> str:
+        return self._preview_json("strokes")
+
+    @Property(str, notify=state_changed)
+    def preview_model_strokes_json(self) -> str:
+        return self._preview_json("model_strokes")
+
+    @Property(str, notify=preview_changed)
+    def preview_cutting_strokes_json(self) -> str:
+        return self._preview_json("cutting_strokes")
+
+    @Property(str, notify=preview_changed)
+    def preview_rapid_strokes_json(self) -> str:
+        return self._preview_json("rapid_strokes")
+
     @Property(str, notify=preview_changed)
     def preview_image_url(self) -> str:
         return self._preview_image_url
@@ -1003,6 +1062,27 @@ class ControllerViewModel(QObject):
     @Property("QVariantList", notify=state_changed)
     def step_isometric_paths(self) -> list[dict[str, object]]:
         return self._step_isometric_paths
+
+    def _isometric_json(self, name: str) -> str:
+        value = getattr(self, "_step_isometric_" + name)
+        cache = self.__dict__.setdefault("_isometric_json_cache", {})
+        previous = cache.get(name)
+        if previous is None or previous[0] is not value:
+            previous = (value, json.dumps(value, separators=(",", ":")))
+            cache[name] = previous
+        return previous[1]
+
+    @Property(str, notify=state_changed)
+    def step_isometric_faces_json(self) -> str:
+        return self._isometric_json("faces")
+
+    @Property(str, notify=state_changed)
+    def step_isometric_paths_json(self) -> str:
+        return self._isometric_json("paths")
+
+    @Property(int, notify=state_changed)
+    def step_isometric_path_count(self) -> int:
+        return len(self._step_isometric_paths)
 
     @Property(float, notify=state_changed)
     def step_isometric_stock_thickness(self) -> float:
@@ -1297,7 +1377,7 @@ class ControllerViewModel(QObject):
         if not bool(getattr(app, "connected", False)):
             return "Connect to the controller before homing."
         if not bool(getattr(app, "operation_transport_ready", True)):
-            return "USB is for Wi-Fi setup only; use a verified Wi-Fi connection before homing."
+            return "Wait for a fresh USB controller status before homing."
         if not bool(getattr(app, "status_fresh", False)):
             return "Wait for a fresh GRBL status report before homing."
         if not bool(getattr(app, "homing_inputs_safe", False)):
@@ -1362,15 +1442,10 @@ class ControllerViewModel(QObject):
 
     @Property(str, notify=state_changed)
     def job_time_remaining(self) -> str:
-        if not self.application.program:
-            return ""
-        if not self.application.job_active:
-            return "Complete" if self.application.job_state == "complete" else self.job_estimate
         remaining = self.application.job_remaining_seconds
         if remaining is None:
-            return ""
-        text = "Nominal estimate exceeded · remaining unknown" if self.application.job_elapsed_seconds >= self.application.job_estimated_seconds else self._format_duration(remaining) + " nominal"
-        return text + (" (paused)" if self.application.job_state == "paused" else "")
+            return "—"
+        return self._format_duration(remaining).lstrip("~")
 
     @Property(bool, notify=state_changed)
     def connected(self) -> bool:
@@ -1707,7 +1782,7 @@ class ControllerViewModel(QObject):
         if bool(getattr(app, "can_jog", False)):
             return ""
         if not bool(getattr(app, "operation_transport_ready", True)):
-            return "USB is for Wi-Fi setup only; use a verified Wi-Fi connection before moving."
+            return "Wait for a fresh USB controller status before moving."
         if not bool(getattr(app, "connected", False)):
             return "Connect to the controller before moving."
         if not bool(getattr(app, "homing_inputs_safe", False)):
@@ -1753,16 +1828,18 @@ class ControllerViewModel(QObject):
 
     @Property(bool, notify=state_changed)
     def start_job_action_ready(self) -> bool:
-        return not bool(self.start_job_block_reason)
+        return not self.job_active and not bool(self.start_job_block_reason)
 
     @Property(str, notify=state_changed)
     def start_job_block_reason(self) -> str:
+        if self.job_active:
+            return "A job is already active."
         if not self._review_acknowledged:
             return "Review and acknowledge the current validated path before starting."
         app = self.application
         if not bool(getattr(app, "can_start_job", False)):
             if not bool(getattr(app, "operation_transport_ready", True)):
-                return "USB is for Wi-Fi setup only; use a verified Wi-Fi connection before starting a job."
+                return "Wait for a fresh USB controller status before starting a job."
             if not bool(getattr(app, "connected", False)):
                 return "Connect to the controller before starting a job."
             if not bool(getattr(app, "status_fresh", False)):
@@ -1847,7 +1924,7 @@ class ControllerViewModel(QObject):
     def guided_step_description(self) -> str:
         return (
             "Review the machine profile, axes, probes, and digital-twin settings. Configuration is periodic setup, not a motion action.",
-            "Choose USB serial, Wi-Fi TCP, or the loopback digital twin and wait for a fresh controller report.",
+            "Choose USB serial or the loopback digital twin and wait for a fresh controller report.",
             "Home the machine with all declared switches to establish its trusted reference; incomplete switch commissioning remains blocked.",
             "Choose Manual XYZ, commissioned movable Z, or loopback-only Auto XYZ. Fresh WCO confirmation is required.",
             "Load validated metric G-code or create text, plaque, engraving, or STEP toolpaths.",
@@ -1893,10 +1970,8 @@ class ControllerViewModel(QObject):
             return
         projection = self._workflow()
         if step == 1:
-            # The connection service's accepted outcome is the observed
-            # completion of Connect. Safety remains an enforced backend gate,
-            # but is not a separate click-through operator step.
-            complete = bool(self.application.connected)
+            # An open serial port or socket does not establish controller communication.
+            complete = bool(self.application.connected and self.application.status_fresh)
         elif step == 2:
             complete = bool(
                 self.application.reference_trusted
@@ -1906,7 +1981,7 @@ class ControllerViewModel(QObject):
         elif step == 3:
             complete = bool(
                 self.application.work_zero_confirmed
-                and not self.application.manual_pending_acks
+                and not getattr(self.application, "manual_pending_acks", 0)
                 and not self.application.motion_busy
                 and not self.application.probing.active
                 and not self.application.calibration.active
@@ -1993,7 +2068,7 @@ class ControllerViewModel(QObject):
 
     @Slot()
     def show_connection_notice(self) -> None:
-        self._set_notice("Use the Connect control to choose USB serial or Wi-Fi TCP.")
+        self._set_notice("Use the Connect control to select the USB controller.")
 
     @Slot()
     def guided_next(self) -> None:
@@ -2546,12 +2621,13 @@ class ControllerViewModel(QObject):
         self._refresh_ports()
 
     @Slot(str)
-    def connect_to_usb(self, port_label: str) -> None:
+    @Slot(str, bool)
+    def connect_to_usb(self, port_label: str, job_mode: bool = False) -> None:
         if self.connected:
             self.disconnect()
             return
         port = port_label.split(" ", 1)[0].strip()
-        outcome = self.application.connect_usb(port)
+        outcome = self.application.connect_usb(port, job_mode=True) if job_mode else self.application.connect_usb(port)
         if not outcome.accepted:
             self._set_notice(outcome.message)
             return
@@ -2727,6 +2803,10 @@ class ControllerViewModel(QObject):
         outcome = self.application.move_to(Position(x, y, z), feed)
         if not outcome.accepted:
             self._set_notice(f"Position move blocked — {outcome.message}")
+
+    @Slot(float, float, float, float)
+    def move_to_from_home(self, x: float, y: float, z: float, feed: float) -> None:
+        self.move_to(x, y, self.application.profile.travel_z + z, feed)
 
     @Slot()
     def connect_to_simulation(self) -> None:
@@ -3010,12 +3090,10 @@ class ControllerViewModel(QObject):
 
     @Slot()
     def probe_work_z(self) -> None:
-        # The operator explicitly starts this bounded probe from its guarded
-        # work-zero control. Keep the removal confirmation at the result step,
-        # where it authorizes a distinct Z-only descent after puck removal.
+        # Keep the operator on Work Zero for the probe result and plate removal.
         outcome = self.application.probe_work_z()
         if outcome.accepted:
-            self._arm_guided_completion(3)
+            self._guided_completion_pending = None
         self._set_notice(outcome.message)
         self._emit_state()
 
@@ -3035,7 +3113,9 @@ class ControllerViewModel(QObject):
         if not outcome.accepted:
             self._set_notice(outcome.message)
             return
-        self._arm_guided_completion(3)
+        # Manual axis zeroing is part of setup and must keep the operator here.
+        if self._guided_completion_pending == 3:
+            self._guided_completion_pending = None
         self._set_notice(outcome.message)
         self._emit_state()
 
@@ -3046,6 +3126,11 @@ class ControllerViewModel(QObject):
             self._set_notice(f"Return skipped — {outcome.message}")
         else:
             self._set_notice(outcome.message)
+
+    @Slot()
+    def return_to_work_xy_at_home(self) -> None:
+        self._set_notice(self.application.return_to_work_xy_at_home().message)
+        self._emit_state()
 
     @Slot()
     def retract_safe_z(self) -> None:
@@ -3997,7 +4082,7 @@ class ControllerViewModel(QObject):
 
     def _derive_readiness(self) -> ReadinessSnapshot:
         if not self.connected:
-            return ReadinessSnapshot(next_action="Connect", reason="Connect to USB or Wi-Fi TCP first.")
+            return ReadinessSnapshot(next_action="Connect", reason="Connect the USB controller first.")
         if self.application.motion_busy or self.application.job_active:
             return ReadinessSnapshot(
                 connection="complete",
@@ -4022,6 +4107,10 @@ class ControllerViewModel(QObject):
         return ReadinessSnapshot(connection="complete", reference="complete", work_zero="complete", job="complete", ready="complete", next_action="Run job", reason="All guarded prerequisites are satisfied.")
 
     def _derive_issue(self) -> IssueSnapshot | None:
+        if self.watchdog_recovery.get("state") in {
+            "reconnecting", "waiting-for-m5-ack", "waiting-for-idle", "ready", "home-requested"
+        } or self.automatic_continuation.get("state") == "returning":
+            return None
         if not self.connected:
             return self._issue if self._issue and self._issue.title == "Controller disconnected" else None
         if self.application.job_state == "failed":

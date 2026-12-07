@@ -87,7 +87,11 @@ def test_z_probe_updates_only_z_offset_and_requires_removal_ack(tmp_path) -> Non
     assert controller.z_touch_plate_status == "remove_plate"
     assert not controller.acknowledge_z_touch_plate_removed().accepted
     controller.apply_status(GrblStatus("Idle", Position(0,0,17), work_offset=Position(5,6,13.5), spindle=0, feed=0))
-    assert controller.continue_z_probe_to_surface().accepted
+    sent = list(transport.sent)
+    assert controller.acknowledge_z_touch_plate_removed().accepted
+    assert transport.sent == sent
+    assert controller.z_probe_completion_snapshot["state"] == "complete"
+    assert controller.work_offset == Position(5, 6, 13.5)
 
 
 def test_connected_plate_polarity_save_applies_grbl_setting_six(tmp_path) -> None:

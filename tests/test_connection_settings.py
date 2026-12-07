@@ -35,4 +35,8 @@ def test_connection_settings_round_trip(tmp_path: Path) -> None:
         usb_port="COM7",
     )
     store.save(expected)
-    assert store.load() == expected
+    actual = store.load()
+    assert actual.preferred_transport == 'USB serial'
+    assert actual.usb_port == expected.usb_port
+    assert actual.wifi_host == expected.wifi_host
+    assert actual.wifi_port == expected.wifi_port

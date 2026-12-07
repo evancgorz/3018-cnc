@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from io import BytesIO
 import json
 import math
+import os
 import queue
 import threading
 import time
@@ -21,8 +22,10 @@ from ..application.events import ApplicationEvent
 from ..application.job_provenance import build_job_provenance
 from ..application.state import ApplicationState
 from ..grbl import GrblStatus, Position
+from ..usb_device_recovery import inspect_windows_port
 from .protocol import PROTOCOL_VERSION, SCHEMA_VERSION
 from .job_recovery import JobRecoveryStore, empty_pause_bookmark, empty_recovery
+from .recovery_diagnostics import RecoveryDiagnostics
 from .watchdog_recovery import JobWatchdogRecovery
 from .auto_continuation import AutomaticContinuation
 from .safety_input import (SafetyInputAdapter, SafetyInputAuditLog, SafetyInputMonitor,
@@ -96,11 +99,11 @@ class BackendRuntime:
                 # runtime tests; production ApplicationController always gets
                 # the supplied root.
                 self.application = factory()  # type: ignore[call-arg]
-        # Production clients cannot use USB for operation. Injected controllers
-        # retain explicit isolated test/compatibility composition semantics.
+        # Physical operation is USB-only. Keep legacy transport APIs available
+        # to explicitly injected test/compatibility compositions.
         if application is None and application_factory is None:
-            self.application._wifi_only_operations = True
-            self.application.connection_service.usb_setup_only = True
+            self.application._usb_only_operations = True
+            self.application.connection_service.usb_setup_only = False
         self._clock = clock
         self.safety_input_adapter = safety_input_adapter
         self._safety_input = SafetyInputMonitor(
@@ -146,8 +149,12 @@ class BackendRuntime:
         self._job_recovery_store = JobRecoveryStore(self.root)
         self._job_recovery = self._job_recovery_store.load()
         self._job_recovery_last_signature = ""
-        self._job_watchdog_recovery = JobWatchdogRecovery(clock=self._clock)
+        inspect_usb = inspect_windows_port if os.name == "nt" and application is None and application_factory is None else None
+        self._recovery_diagnostics = RecoveryDiagnostics(self.root, self._clock, inspect_usb)
+        self._job_watchdog_recovery = JobWatchdogRecovery(clock=self._clock, on_start=self._record_usb_fault)
         self._automatic_continuation = AutomaticContinuation(self.root, self._clock)
+        from .job_queue import JobQueue
+        self._job_queue = JobQueue(self._clock)
         self._emit("runtime", {"message": "Backend runtime ready"})
         if self._safety_input.status.latched:
             self._apply_safety_trip(self._safety_input.status)
@@ -294,6 +301,21 @@ class BackendRuntime:
                 payload = _json_value(event)
             self._emit(type(event).__name__, payload)
 
+    def _record_usb_fault(self, port: str, reason: str) -> None:
+        app = self.application
+        program = getattr(app, "program", None)
+        streamer = getattr(getattr(app, "job", None), "streamer", None)
+        policy = self._automatic_continuation.policy or {}
+        original_path = policy.get("original_path") or getattr(program, "path", "")
+        self._recovery_diagnostics.begin(port=port, reason=reason, context={
+            "backend_session": self.session_id,
+            "last_controller_status": _json_value(getattr(app, "status", None)),
+            "job": Path(original_path).name,
+            "job_sha256": policy.get("original_sha256") or getattr(program, "source_sha256", ""),
+            "accepted_in_current_file": getattr(streamer, "acknowledged_count", 0),
+            "sent_in_current_file": getattr(streamer, "next_index", 0),
+        })
+
     def _drain_transport_events(self) -> None:
         event_source = getattr(self.application, "transport_events", None)
         events = event_source() if callable(event_source) else None
@@ -311,13 +333,21 @@ class BackendRuntime:
             self._emit(kind, {"text": text})
             if kind == "error":
                 try:
-                    self.application.disconnect(f"Connection error: {text}")
+                    reason = f"Connection error: {text}"
+                    if getattr(self.application, "job_state", "") in {"running", "draining"}:
+                        self.application.job.fail_transport(reason)
+                        self._job_watchdog_recovery.start(
+                            self.application, reason, now=self._clock(), auto_home=True)
+                    else:
+                        self.application.disconnect(reason)
                 except Exception as exc:
                     self._emit("error", {"message": str(exc)})
                 continue
             if kind != "rx":
                 continue
+            self._recovery_diagnostics.observe_reply(text)
             try:
+                job_was_active = bool(getattr(self.application, "job_active", False))
                 status, reset = self.application.handle_transport_response(text, 500.0)
                 if status is not None:
                     self._emit("status", _json_value(status))
@@ -332,7 +362,12 @@ class BackendRuntime:
                     # Silence alone enters recovery through the watchdog below
                     # and keeps its explicit Continue/Cancel decision.
                     recovery = self._job_watchdog_recovery
-                    if not recovery.active or not recovery.snapshot().get("automatic_homing"):
+                    usb_job = getattr(getattr(self.application, "connection_service", None), "usb_job_mode", False)
+                    if usb_job and recovery.active:
+                        recovery.observe_usb_reset(now=self._clock())
+                    elif (job_was_active or not usb_job) and (not recovery.active or not recovery.snapshot().get("automatic_homing")):
+                        if job_was_active:
+                            self.application.job.fail_transport("GRBL controller reset detected")
                         self._job_watchdog_recovery.start(
                             self.application, "GRBL controller reset detected",
                             now=self._clock(), auto_home=True,
@@ -362,8 +397,10 @@ class BackendRuntime:
             if kind and bool(getattr(probe, "enabled", False)) and kind != "movable_z_plate":
                 declared.append(str(kind))
         return {
-            "actions": sorted(ActionDispatcher.ACTIONS),
-            "transport_modes": ["USB serial", "Wi-Fi TCP", "Virtual Machine (Digital Twin)"],
+            "actions": sorted(ActionDispatcher.ACTIONS - {"connect-wifi"} if getattr(self.application, "_usb_only_operations", False) else ActionDispatcher.ACTIONS),
+            "transport_modes": (["USB serial", "Virtual Machine (Digital Twin)"]
+                                if getattr(self.application, "_usb_only_operations", False) else
+                                ["USB serial", "Wi-Fi TCP", "Virtual Machine (Digital Twin)"]),
             "supported": list(supported),
             "simulation_only": list(simulation_only),
             "declared_but_unavailable": sorted(declared),
@@ -433,7 +470,8 @@ class BackendRuntime:
                 "saved_wifi_port": int(getattr(getattr(self.application, "settings", None), "wifi_port", 0) or 0),
                 "usb_port": str(getattr(getattr(self.application, "settings", None), "usb_port", "")),
                 "setup_only": bool(getattr(self.application, "_wifi_only_operations", False)
-                    and str(getattr(state, "connection_mode", "")) == "USB serial"),
+                    and str(getattr(state, "connection_mode", "")) == "USB serial"
+                    and not getattr(getattr(self.application, "connection_service", None), "usb_job_mode", False)),
                 "operation_transport_ready": bool(getattr(self.application, "operation_transport_ready", False)),
                 "wifi_bootstrap": _json_value(getattr(getattr(self.application, "connection_service", None), "wifi_bootstrap_snapshot", {})),
                 "auto_connecting": bool(getattr(getattr(self.application, "connection_service", None), "auto_connecting", False)),
@@ -459,6 +497,7 @@ class BackendRuntime:
             "job_recovery": dict(self._job_recovery),
             "watchdog_recovery": self._job_watchdog_recovery.snapshot(self.application),
             "automatic_continuation": self._automatic_continuation.snapshot(),
+            "job_queue": self._job_queue.snapshot(),
             "capabilities": self._capabilities(),
             "authorization": {
                 "job_start_available": bool(getattr(self.application, "can_start_job", False)),
@@ -670,6 +709,8 @@ class BackendRuntime:
         if program is None:
             self._large_preview_cache_program = None
             self._large_preview_cache = None
+            self._layer_cache_program = None
+            self._layer_cache = {}
             return None
         commands = tuple(getattr(program, "commands", ()))
         segments = tuple(getattr(program, "segments", ()))
@@ -699,6 +740,9 @@ class BackendRuntime:
 
     def _execution_layer_snapshot(self, program: Any, segments: tuple[Any, ...]) -> dict[str, Any]:
         """Return a bounded vector overlay for the observed cutting layer."""
+        if getattr(self, "_layer_cache_program", None) is not program:
+            self._layer_cache_program = program
+            self._layer_cache = {}
         status = getattr(self.application, "status", None)
         work = getattr(status, "work_position", None) if status is not None else None
         if work is None:
@@ -709,12 +753,21 @@ class BackendRuntime:
         if not bool(getattr(self.application, "job_active", False)) or work is None:
             return {"state": "inactive", "strokes": []}
         z = float(work.z)
+        cache = self._layer_cache
+        if z in cache:
+            return cache[z]
+        # Exact depths preserve the original tolerance selection. Bound the
+        # cache so ramp/helical motion cannot accumulate a result per Z sample.
+        if len(cache) >= 16:
+            cache.pop(next(iter(cache)))
         selected = [segment for segment in segments if not bool(segment.rapid)
                     and abs(float(segment.end.z) - z) <= 0.015
                     and (float(segment.start.x) != float(segment.end.x)
                          or float(segment.start.y) != float(segment.end.y))]
         if not selected:
-            return {"state": "between_layers", "z": z, "strokes": []}
+            result = {"state": "between_layers", "z": z, "strokes": []}
+            cache[z] = result
+            return result
         stride = max(1, (len(selected) + 4999) // 5000)
         strokes: list[list[list[float]]] = []
         current: list[list[float]] = []
@@ -732,9 +785,11 @@ class BackendRuntime:
             previous = end
         if current:
             strokes.append(current)
-        return {"state": "cutting_layer", "z": z, "strokes": strokes,
-                "source_segment_count": len(selected), "render_stride": stride,
-                "note": "Current cutting layer; simplified only for live display."}
+        result = {"state": "cutting_layer", "z": z, "strokes": strokes,
+                  "source_segment_count": len(selected), "render_stride": stride,
+                  "note": "Current cutting layer; simplified only for live display."}
+        cache[z] = result
+        return result
 
     def _program_provenance_snapshot(self) -> dict[str, Any]:
         program = getattr(self.application, "program", None)
@@ -918,6 +973,7 @@ class BackendRuntime:
                 self.application, now=current, connection_outcome=outcome)
             recovery_state = self._job_watchdog_recovery.snapshot().get("state")
             self._automatic_continuation.poll(self)
+            self._job_queue.poll(self)
             if recovery_state == "waiting-for-idle" and recovery_state_before_poll != recovery_state:
                 self._last_status_poll = current
             if (getattr(self.application, "connected", False)
@@ -943,6 +999,8 @@ class BackendRuntime:
         except (RuntimeError, ValueError, TypeError, OSError) as exc:
             self._emit("error", {"message": str(exc)})
         self._drain_controller_events()
+        if self._recovery_diagnostics.pending:
+            self._recovery_diagnostics.poll(self._job_watchdog_recovery.snapshot(), self._automatic_continuation.snapshot())
         return self._refresh_snapshot()
 
     def events_since(self, sequence: int = 0, limit: int = 100) -> dict[str, Any]:
@@ -984,6 +1042,7 @@ class BackendRuntime:
         except (RuntimeError, OSError, ValueError, TypeError) as exc:
             return False, f"Backend shutdown failed — {exc}"
         self.closed = True
+        self._recovery_diagnostics.close()
         self._emit("shutdown", {"message": "Backend shut down safely"})
         self._refresh_snapshot()
         return True, "Backend shut down safely"

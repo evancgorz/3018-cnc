@@ -1,0 +1,21 @@
+{
+  "artwork_only": true,
+  "overall_mm": [
+    99.988,
+    96.839
+  ],
+  "eye_side": "Viewer-left, the smaller eye on the left side of the supplied photograph",
+  "eyelid_growth_per_side_mm": 0.25,
+  "catchlight_additional_radius_mm": 0.18,
+  "depths_mm": [
+    0,
+    0.1,
+    0.3
+  ],
+  "previous_main_depth_mm": 0.22,
+  "additional_depth_mm": 0.08,
+  "minimum_remaining_plywood_mm": 2.95,
+  "changed_xy_area_mm2": 11.818,
+  "color_change_depends_on_actual_veneer_thickness_and_flatness": true,
+  "native_cam_review_pending": true
+}

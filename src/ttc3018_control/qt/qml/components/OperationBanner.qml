@@ -9,10 +9,12 @@ Rectangle {
     readonly property color textColor: palette && palette.text ? palette.text : "#F5F5F7"
     readonly property color mutedColor: palette && palette.muted ? palette.muted : "#AEAEB2"
     property bool active: false
+    property bool reserveSpace: false
     property string name: ""
     property string phase: ""
     property real progress: 0
-    visible: active
+    visible: active || reserveSpace
+    opacity: active ? 1 : 0
     implicitHeight: 38
     radius: 12
     color: Qt.rgba(accentColor.r, accentColor.g, accentColor.b, 0.10)

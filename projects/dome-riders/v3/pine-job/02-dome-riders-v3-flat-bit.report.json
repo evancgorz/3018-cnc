@@ -1,0 +1,82 @@
+{
+  "filename": "02-dome-riders-v3-flat-bit.nc",
+  "programSha256": "29b824ed73a8471c6c2a1d0e60a86293dd632a68b145f78855edc7407f78a569",
+  "releaseStatus": "Approved design. Complete Pine physical preflight.",
+  "tool": {
+    "type": "3.175 mm flat bit"
+  },
+  "geometry": {
+    "stock": {
+      "width": 152.4,
+      "height": 203.2,
+      "thickness": 3.25
+    },
+    "origin": "Lower-left corner of operator-confirmed clear area; Z zero at stock top"
+  },
+  "preview_report_sha256": "27d81c9037b3d8d6ad9bbce3fe3ce085e851836c2d6e85d6ade5d8ad18fb253f",
+  "physical_preflight_required": [
+    "Verify current stock, flatness and tool Z at setup",
+    "Confirm the complete design fits the clamped clear area",
+    "Complete Pine physical preflight before starting each tool job"
+  ],
+  "pending_review": [],
+  "operations": [
+    "Bulk clearing with 0.10 mm finishing allowance",
+    "Bulk finishing inside protected boundaries",
+    "Hanger hole",
+    "Tabbed cutout roughing",
+    "Tabbed cutout finishing"
+  ],
+  "motion": {
+    "commands": 1377,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -3.6
+      },
+      "max": {
+        "x": 104.87620105329086,
+        "y": 113.78961786806065,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 1475.6960075131442,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 2561.736127587687,
+    "feed_distance_mm": 2729.395231573302,
+    "plunge_distance_mm": 144.86624275999992,
+    "rapid_distance_mm": 563.3587833506311,
+    "rapid_xy_distance_mm": 426.8587833506308,
+    "rapid_z_distance_mm": 136.49999999999991,
+    "rapid_segments": 143,
+    "retract_count": 37,
+    "nonzero_cut_segments": 7328,
+    "median_cut_segment_mm": 0.11112997649437475,
+    "p95_cut_segment_mm": 1.325395149167402,
+    "cut_segments_at_most_0_1mm": 3362,
+    "cut_segments_at_most_0_1mm_percent": 45.87882096069869,
+    "cut_segments_at_most_0_25mm": 6271,
+    "cut_segments_at_most_0_25mm_percent": 85.57587336244542,
+    "cut_junctions": 7274,
+    "cut_junctions_at_least_90_degrees": 254,
+    "cut_junctions_at_least_90_degrees_percent": 3.491888919439098,
+    "cut_junctions_at_least_135_degrees": 26,
+    "cut_junctions_at_least_135_degrees_percent": 0.35743744844652187,
+    "retracts_per_1000_commands": 26.870007262164126
+  },
+  "preview_motion_match": true,
+  "bounds": {
+    "minimum": [
+      0.0,
+      0.0,
+      -3.6
+    ],
+    "maximum": [
+      104.87620105329086,
+      113.78961786806065,
+      3.0
+    ]
+  },
+  "completion_parking": "Updated Pine backend parks Z first then XY at configured machine home; manual relaunch required"
+}

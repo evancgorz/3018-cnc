@@ -1,0 +1,87 @@
+{
+  "installable": false,
+  "status": "offline planning reference, not a FluidNC YAML file",
+  "board": "MKS DLC32 V2.1 (operator identified)",
+  "proposed_firmware": "FluidNC v4.1.1 ESP32 noradio; not yet selected for installation",
+  "transport": "USB serial only",
+  "board_pin_reference_not_physical_verification": {
+    "stepping_engine": "I2S_STATIC",
+    "i2s": {
+      "bck": "gpio.16",
+      "ws": "gpio.17",
+      "data": "gpio.21"
+    },
+    "shared_disable": "I2SO.0",
+    "x": {
+      "step": "I2SO.1",
+      "direction": "I2SO.2",
+      "limit": "gpio.36"
+    },
+    "y": {
+      "step": "I2SO.5",
+      "direction": "I2SO.6",
+      "limit": "gpio.35"
+    },
+    "z": {
+      "step": "I2SO.3",
+      "direction": "I2SO.4",
+      "limit": "gpio.34"
+    },
+    "probe": "gpio.22",
+    "spindle_pwm": "gpio.32"
+  },
+  "pine_travel_reference_only": {
+    "name": "Two Trees TTC 3018",
+    "travel_x": 290.0,
+    "travel_y": 170.0,
+    "travel_z": 40.0,
+    "safe_z": 30.0
+  },
+  "pine_homing_declarations_reference_only": {
+    "X": {
+      "enabled": true,
+      "end": "min",
+      "pin": "X1",
+      "wiring": "NC",
+      "hard_limit": false,
+      "debounce_ms": 5.0
+    },
+    "Y": {
+      "enabled": true,
+      "end": "min",
+      "pin": "Y1",
+      "wiring": "NC",
+      "hard_limit": false,
+      "debounce_ms": 5.0
+    },
+    "Z": {
+      "enabled": true,
+      "end": "max",
+      "pin": "Z1",
+      "wiring": "NC",
+      "hard_limit": false,
+      "debounce_ms": 5.0
+    }
+  },
+  "spindle_command_scale_reference": {
+    "max_S": 1000,
+    "source": "previous verified job setup, current controller settings still to be captured",
+    "measured_rpm": null
+  },
+  "missing_controller_settings": [
+    "installed firmware/version/build and screen variant",
+    "actual flash capacity and security state",
+    "steps/mm XYZ",
+    "step/direction/enable inversion masks",
+    "axis maximum rates and accelerations",
+    "actual travel limits",
+    "homing cycle order, direction, feed, seek, pulloff and debounce",
+    "probe/limit electrical polarity",
+    "spindle PWM frequency, polarity and off behavior",
+    "startup blocks and work offsets"
+  ],
+  "full_chip_backup_complete": false,
+  "controller_settings_capture_complete": false,
+  "commissioned_in_pine": false,
+  "startup_motion_or_spindle_macros": []
+}

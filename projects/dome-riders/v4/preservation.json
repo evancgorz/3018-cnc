@@ -1,0 +1,21 @@
+{
+  "preserved": {
+    "01-rim-lettering.svg": "db8ef1eaa26caffb37a4b65d78115c14edee7a1771a689fba4f2f64699fd1826",
+    "02-sun-rays.svg": "9966cf434e5379004c99262395d81e921b33c1bc0150abca0eecb137452cec10",
+    "03-water.svg": "4ed49e109e07070e406b0c2eff2da84c7f70e374b2a8cc1c0c1caf7a324edca2",
+    "05-palm-refined.svg": "c9ed01e9f68d6ab2194ab1d4c3c39a294d1a0fba4dbc35d008ee4e4ad848c2c7",
+    "06-sailboat-refined.svg": "41e39cdb36162196c294294fe858f44b7657a96ba90f385e7ee36a5bd7f7be8e",
+    "07-hanging-tab.svg": "8a4397798e6a4ebc2d43429b62a26514bbd988393873b8e962a8d878f64777e8"
+  },
+  "prop_strokes": {
+    "far": [
+      4,
+      7
+    ],
+    "near": [
+      3,
+      5.5
+    ]
+  },
+  "far_prop_occlusion_retained": true
+}

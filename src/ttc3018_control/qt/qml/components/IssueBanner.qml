@@ -13,6 +13,7 @@ Rectangle {
     property string explanation: ""
     property var actions: []
     signal actionRequested(string action)
+    signal dismissRequested()
     visible: active
     implicitHeight: Math.max(72, issueContent.implicitHeight + 26)
     radius: 14
@@ -30,5 +31,11 @@ Rectangle {
             Label { text: root.explanation; color: root.mutedColor; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
         }
         Repeater { model: root.actions.slice(0, 2); delegate: Button { required property string modelData; text: modelData; font.pixelSize: 11; onClicked: root.actionRequested(modelData) } }
+        Button {
+            objectName: "dismissIssueBanner"
+            text: "Dismiss"
+            font.pixelSize: 11
+            onClicked: root.dismissRequested()
+        }
     }
 }

@@ -1,0 +1,68 @@
+{
+  "filename": "dome-riders-v4-flat-bit.nc",
+  "programSha256": "9dfeb23eb8668704776a68cad924577f9c8945d87659819db2b5c0bd10e85b6a",
+  "releaseStatus": "Approved V4 design. Complete physical preflight before starting.",
+  "tool": {
+    "type": "3.175 mm flat bit"
+  },
+  "geometry": {
+    "stock": {
+      "width": 152.4,
+      "height": 203.2,
+      "thickness": 3.25
+    },
+    "origin": "Lower-left corner of operator-confirmed clear area; Z zero at stock top"
+  },
+  "pending_review": [],
+  "preview_report_sha256": "38000975497da8105bae62b2993c4a6954c48ee6dd504398d73d6dd9fb887aec",
+  "operations": [
+    "Hanger hole",
+    "Gentle tabbed through-cut"
+  ],
+  "motion": {
+    "commands": 853,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -3.6
+      },
+      "max": {
+        "x": 104.83623164641642,
+        "y": 113.74943276378292,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 2567.0563685781385,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 3739.6752311390837,
+    "feed_distance_mm": 3771.7232672860605,
+    "plunge_distance_mm": 12.284761629999995,
+    "rapid_distance_mm": 165.64846268826227,
+    "rapid_xy_distance_mm": 156.04846268826228,
+    "rapid_z_distance_mm": 9.6,
+    "rapid_segments": 11,
+    "retract_count": 1,
+    "nonzero_cut_segments": 4814,
+    "median_cut_segment_mm": 0.12015726646224027,
+    "p95_cut_segment_mm": 4.372137246300562,
+    "cut_segments_at_most_0_1mm": 1986,
+    "cut_segments_at_most_0_1mm_percent": 41.25467386788534,
+    "cut_segments_at_most_0_25mm": 3211,
+    "cut_segments_at_most_0_25mm_percent": 66.70128791026174,
+    "cut_junctions": 4795,
+    "cut_junctions_at_least_90_degrees": 0,
+    "cut_junctions_at_least_90_degrees_percent": 0.0,
+    "cut_junctions_at_least_135_degrees": 0,
+    "cut_junctions_at_least_135_degrees_percent": 0.0,
+    "retracts_per_1000_commands": 1.1723329425556859,
+    "spindleCommand": 1000
+  },
+  "preview_motion_match": true,
+  "physical_preflight_required": [
+    "Confirm current stock and complete design fit",
+    "Install the specified cutter and confirm work zero for each tool",
+    "Complete Pine physical preflight before starting"
+  ],
+  "approval_record": "../approval.json"
+}

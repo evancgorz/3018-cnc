@@ -220,7 +220,7 @@ class ApplicationController:
             self.connection_service.send_realtime,
             on_notice=self._publish_notice,
             on_change=self._publish_change,
-            on_ready_to_return=on_ready_to_return,
+            on_ready_to_return=on_ready_to_return or self._return_home_after_job,
         )
         self.homing = HomingService(self.session, self.connection_service.send_line, self._publish_notice)
         self.travel_calibration = TravelCalibrationService(
@@ -589,13 +589,18 @@ class ApplicationController:
 
     @property
     def operation_transport_ready(self) -> bool:
-        """Production USB is setup-only; operating Wi-Fi needs fresh GRBL status."""
+        """Operating Wi-Fi and explicitly selected USB jobs need fresh GRBL status."""
         if self._z_probe_completion.get("state") == "lowering":
             return False
+        if getattr(self, "_usb_only_operations", False):
+            return bool(self.simulation_active or (self.connected and self.status_fresh
+                        and self.connection_service.mode is ConnectionMode.USB))
         if not getattr(self, "_wifi_only_operations", False):
             return True  # Explicit in-process test/compatibility compositions.
-        return bool(self.simulation_active or (
-            self.connection_service.mode is ConnectionMode.WIFI and self.status_fresh))
+        service = self.connection_service
+        return bool(self.simulation_active or (self.status_fresh and (
+            service.mode is ConnectionMode.WIFI
+            or (service.mode is ConnectionMode.USB and service.usb_job_mode))))
 
     @property
     def can_jog(self) -> bool:
@@ -677,8 +682,8 @@ class ApplicationController:
     def transport(self):
         return self.connection_service.transport
 
-    def connect_usb(self, port: str) -> ConnectionOutcome:
-        outcome = self.connection_service.connect_usb(port)
+    def connect_usb(self, port: str, *, job_mode: bool = False) -> ConnectionOutcome:
+        outcome = self.connection_service.connect_usb(port, job_mode=True)
         if outcome.accepted:
             self._begin_session_generation()
             try:
@@ -688,6 +693,8 @@ class ApplicationController:
         return outcome
 
     def begin_wifi(self, host: str, port: int) -> ConnectionOutcome:
+        if getattr(self, "_usb_only_operations", False):
+            return ConnectionOutcome(False, "Pine uses USB. Connect the controller by USB.")
         return self.connection_service.begin_wifi(host, port)
 
     def reconnect_saved_wifi(self) -> ConnectionOutcome:
@@ -748,7 +755,8 @@ class ApplicationController:
 
     def poll_wifi(self) -> ConnectionOutcome | None:
         service = self.connection_service
-        if getattr(self, "_wifi_only_operations", False) and self.connected and service.mode is ConnectionMode.USB:
+        if (getattr(self, "_wifi_only_operations", False) and self.connected
+                and service.mode is ConnectionMode.USB and not service.usb_job_mode):
             status = self.status
             ready = bool(self.status_fresh and status is not None and status.state == "Idle"
                          and status.spindle == 0
@@ -781,9 +789,14 @@ class ApplicationController:
             return ConnectionOutcome(True, "Existing controller connection adopted", self.connection_service.mode,
                                      self.connection_service.endpoint, self.connection_service.port)
         ports = [port for port, _description in self.usb_ports()]
-        return self.connection_service.begin_auto_connect(
-            replace(self.settings, preferred_transport="Wi-Fi TCP")
-            if getattr(self, "_wifi_only_operations", False) else self.settings, ports)
+        settings = replace(self.settings, preferred_transport="USB serial") if getattr(self, "_usb_only_operations", False) else self.settings
+        outcome = self.connection_service.begin_auto_connect(
+            replace(settings, preferred_transport="Wi-Fi TCP")
+            if getattr(self, "_wifi_only_operations", False) else settings, ports)
+        if outcome.accepted and outcome.mode is ConnectionMode.USB:
+            self._begin_session_generation()
+            self.save_usb_settings(outcome.host)
+        return outcome
 
     def transport_events(self):
         return self.connection_service.events()
@@ -1064,7 +1077,7 @@ class ApplicationController:
 
     def preflight(self) -> tuple[bool, str]:
         if not self.operation_transport_ready:
-            return False, "USB is Wi-Fi setup only; wait for a verified Wi-Fi connection"
+            return False, "Wait for a fresh controller status before continuing"
         return self.job.preflight()
 
     def _begin_session_generation(self) -> None:
@@ -1209,7 +1222,7 @@ class ApplicationController:
 
     def resume_job(self) -> ActionOutcome:
         if not self.operation_transport_ready:
-            return ActionOutcome(False, "Resume requires verified Wi-Fi; USB is setup only")
+            return ActionOutcome(False, "Wait for a fresh USB controller status before resuming")
         return self.job.resume()
 
     def abort_job(self, reason: str = "Aborted by operator") -> None:
@@ -1238,7 +1251,7 @@ class ApplicationController:
         that is already being safely recovered.
         """
         if not self.operation_transport_ready:
-            return ActionOutcome(False, "USB is Wi-Fi setup only; wait for a verified Wi-Fi connection")
+            return ActionOutcome(False, "Wait for a fresh controller status before continuing")
         if not self.homing_inputs_safe:
             return ActionOutcome(False, f"{operation} blocked — {self.homing_input_observation.reason}")
         return ActionOutcome(True, f"{operation} homing-input interlock accepted")
@@ -1311,7 +1324,7 @@ class ApplicationController:
         self.settings = ConnectionSettings(
             self.settings.wifi_host,
             self.settings.wifi_port,
-            "Wi-Fi TCP" if getattr(self, "_wifi_only_operations", False) else "USB serial",
+            "USB serial",
             port.strip(),
         )
         self.connection_store.save(self.settings)
@@ -1778,7 +1791,7 @@ class ApplicationController:
 
     @property
     def z_probe_completion_snapshot(self) -> dict:
-        return dict(self._z_probe_completion)
+        return {**self._z_probe_completion, "plate_removal_required": self._z_plate_removal_required}
 
     def _fail_z_probe_completion(self, reason: str) -> None:
         was_lowering = self._z_probe_completion.get("state") == "lowering"
@@ -1826,10 +1839,11 @@ class ApplicationController:
             if not self._z_probe_frame_matches(status):
                 self._fail_z_probe_completion("Z probe result changed; probe Z again before continuing")
                 return
-            if status.state == "Idle" and status.spindle == 0 and "P" not in status.pins.upper():
+            if status.state == "Idle" and status.spindle == 0:
                 if abs(status.machine_position.z-frame["retracted_z"]) <= 0.05:
                     self._z_probe_completion.update(state="waiting-removal",
-                        message="Z zero verified. Remove the puck and clip, then Continue to lower to work Z0.")
+                        current_work_z=status.machine_position.z - frame["offset"][2],
+                        message="Work Z zero saved. Remove the touch plate and clip before cutting.")
         elif state == "lowering":
             if not self._z_probe_frame_matches(status) or status.spindle != 0 or "P" in status.pins.upper() or status.state in {"Alarm", "Door", "Hold"}:
                 self._fail_z_probe_completion("Z descent stopped because the machine state changed")
@@ -1882,14 +1896,26 @@ class ApplicationController:
         return outcome
 
     def acknowledge_z_touch_plate_removed(self) -> ActionOutcome:
-        if self._z_probe_completion.get("state") in {"probing", "waiting-removal", "lowering"}:
-            return ActionOutcome(False, "Use Continue to work Z0 in the probe-result dialog")
+        state = self._z_probe_completion.get("state")
+        if state in {"probing", "lowering"}:
+            return ActionOutcome(False, "Wait for the probe movement to finish.")
         if not self._z_plate_removal_required:
             return ActionOutcome(False, "No touch plate removal acknowledgement is pending.")
+        status = self.status
+        if (not self.status_fresh or status is None or status.state != "Idle"
+                or status.spindle != 0 or "P" in status.pins.upper()):
+            return ActionOutcome(False, "Remove the plate and clip and wait for Pine to show Idle with the probe input clear.")
+        if state == "waiting-removal" and not self._z_probe_frame_matches(status):
+            return ActionOutcome(False, "Work zero or the tool setup changed. Probe work Z again.")
         self._z_plate_removal_required = False
         self._z_probe_completion_context = None
-        self._z_probe_completion.update(state="idle", message="Puck removal acknowledged; no descent requested")
-        return ActionOutcome(True, "Touch plate and clip removal acknowledged; the machine is ready for the next job.")
+        if state == "failed":
+            message = "Plate and clip removed. Probe work Z again to set zero."
+            self._z_probe_completion.update(message=message)
+            return ActionOutcome(True, message)
+        message = "Work Z zero saved. Plate and clip removal confirmed."
+        self._z_probe_completion.update(state="complete", message=message)
+        return ActionOutcome(True, message)
 
     def save_z_touch_plate_commissioning(self, samples: tuple[float, ...]) -> ActionOutcome:
         definition = self.z_touch_plate_definition
@@ -1917,6 +1943,8 @@ class ApplicationController:
         record = self._z_touch_plate_record
         if definition is None:
             return ActionOutcome(False, "Enable the movable Z touch plate first.")
+        if self.z_touch_plate_status == "remove_plate":
+            return ActionOutcome(False, "Remove the plate and clip, then confirm removal in the probe result.")
         if self.z_touch_plate_status != "ready":
             return ActionOutcome(False, f"Z touch plate is {self.z_touch_plate_status.replace('_', ' ')}.")
         if self.status is None or not self.status.can_jog:
@@ -2064,6 +2092,27 @@ class ApplicationController:
             return blocked
         return self.motion.return_to_reference(feed)
 
+    def _return_home_after_job(self) -> None:
+        """Park at the configured homing ends without changing the work offset."""
+        ready = self._motion_operation_allowed()
+        if not ready.accepted:
+            self._publish_notice(f"Job complete; return home unavailable: {ready.message}")
+            return
+        if not self.status_fresh or self.status is None or self.status.spindle != 0:
+            self._publish_notice("Job complete; return home needs a fresh status with the spindle off.")
+            return
+        if not self.reference_trusted:
+            self._publish_notice("Job complete; return home unavailable. Home the machine first.")
+            return
+        definition = self.machine_definition
+        target = Position(*(self.profile.travel_for(axis) if definition.axes[axis].switch_end.value == "max" else 0.0
+                            for axis in "XYZ"))
+        # move_to raises to the highest of current Z, target Z and safe Z
+        # before any lateral axis, then moves to the requested home height.
+        outcome = self.motion.move_to(target, 500.0)
+        self._publish_notice("Job complete; returning to machine home, Z first." if outcome.accepted
+                             else f"Job complete; return home unavailable: {outcome.message}")
+
     def return_to_work_zero(self, feed: float = 500.0) -> ActionOutcome:
         blocked = self._motion_operation_allowed()
         if not blocked.accepted:
@@ -2081,9 +2130,26 @@ class ApplicationController:
             persisted = Position(saved.x, saved.y, z)
         return self.motion.return_to_work_zero(feed, persisted)
 
+    def return_to_work_xy_at_home(self, feed: float = 500.0) -> ActionOutcome:
+        blocked = self._motion_operation_allowed()
+        if not blocked.accepted:
+            return blocked
+        if not self.status_fresh or self.status is None or self.status.spindle != 0:
+            return ActionOutcome(False, "Wait for a fresh status confirming the spindle is off.")
+        if self.session.awaiting_work_zero_report or self._work_zero_request_pending_ack:
+            return ActionOutcome(False, "Wait for the updated work-zero report before returning.")
+        reference = self.session.envelope.reference
+        saved = self._saved_work_zero
+        if not self.reference_trusted or reference is None:
+            return ActionOutcome(False, "Home the machine first.")
+        if saved is None or not {"X", "Y"} <= saved.confirmed_axes:
+            return ActionOutcome(False, "Set or restore work XY zero first.")
+        target = Position(saved.x - reference.x, saved.y - reference.y, self.profile.travel_z)
+        return self.motion.move_to(target, feed)
+
     def set_work_zero(self, axes: str) -> ActionOutcome:
         if not self.operation_transport_ready:
-            return ActionOutcome(False, "Work zero requires verified Wi-Fi; USB is setup only")
+            return ActionOutcome(False, "Wait for a fresh USB controller status before setting work zero")
         if not self.connected:
             return ActionOutcome(False, "Work-zero command ignored — not connected")
         if self.job_active:
@@ -2137,6 +2203,16 @@ class ApplicationController:
             return ActionOutcome(False, f"Spindle stop failed — {exc}")
         return ActionOutcome(True, "Spindle stop requested")
 
+    def reset_usb_controller(self) -> ActionOutcome:
+        if self.job_active:
+            return ActionOutcome(False, "Stop the active job before resetting the controller")
+        reset = getattr(self.connection_service.transport, "reset_controller", None)
+        if not callable(reset):
+            return ActionOutcome(False, "USB hardware reset is unavailable for this connection")
+        self._preserve_reference_on_next_reset = False
+        reset()
+        return ActionOutcome(True, "USB hardware reset requested")
+
     def soft_reset(self) -> ActionOutcome:
         if not self.connected:
             return ActionOutcome(False, "Soft reset ignored — not connected")
@@ -2156,7 +2232,7 @@ class ApplicationController:
 
     def resume(self) -> ActionOutcome:
         if not self.operation_transport_ready:
-            return ActionOutcome(False, "Resume requires verified Wi-Fi; USB is setup only")
+            return ActionOutcome(False, "Wait for a fresh USB controller status before resuming")
         try:
             self.send_realtime(b"~")
         except RuntimeError as exc:
@@ -2373,7 +2449,6 @@ class ApplicationController:
                                 message="Touch found and Z offset verified; waiting for safe retract and Idle")
                         else:
                             self._fail_z_probe_completion("Z probe returned invalid coordinates; probe Z again")
-                    self._publish_notice("Work Z0 confirmed from the touch plate; remove the plate and clip before machining.")
             elif self._z_probe_pending and self.probing.state.value == "failed":
                 self._fail_z_probe_completion("Z probe failed; no completion move is permitted")
                 self._z_probe_pending = False

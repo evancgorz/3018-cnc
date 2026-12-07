@@ -64,6 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     usb = _action(sub, "connect-usb", confirm=True)
     usb.add_argument("port_pos", nargs="?")
     usb.add_argument("--port", dest="port_opt")
+    usb.add_argument("--job-mode", action="store_true", help="operate over USB for this connection")
     wifi = _action(sub, "connect-wifi", confirm=True)
     wifi.add_argument("host_pos", nargs="?")
     wifi.add_argument("port_pos", nargs="?", type=int)
@@ -80,9 +81,9 @@ def build_parser() -> argparse.ArgumentParser:
     jog.add_argument("--axis", dest="axis_opt")
     jog.add_argument("--distance", dest="distance_opt", type=float)
     jog.add_argument("--feed", type=float, default=500.0)
-    for name in ("home", "hold", "resume", "cancel-jog", "return-reference", "return-work-zero"):
-        child = _action(sub, name, confirm=name in {"home", "return-reference", "return-work-zero"})
-        if name in {"return-reference", "return-work-zero"}:
+    for name in ("home", "hold", "resume", "cancel-jog", "return-reference", "return-work-zero", "return-work-xy-at-home"):
+        child = _action(sub, name, confirm=name == "home" or name.startswith("return-"))
+        if name.startswith("return-"):
             child.add_argument("--feed", type=float, default=500.0)
     zero = _action(sub, "work-zero", confirm=True)
     zero.add_argument("--axes", default="XYZ")
@@ -99,6 +100,10 @@ def build_parser() -> argparse.ArgumentParser:
     authorize.add_argument("--physical-preflight-confirmed", action="store_true")
     start = _action(sub, "start", confirm=True)
     start.add_argument("--token", required=True)
+    job_queue = _action(sub, "start-job-queue", confirm=True)
+    job_queue.add_argument("paths", nargs="+", type=Path)
+    job_queue.add_argument("--same-tool-confirmed", action="store_true")
+    _action(sub, "cancel-job-queue", confirm=True)
     for name in ("pause", "abort-job"):
         child = _action(sub, name, confirm=True)
         if name == "abort-job":
@@ -224,7 +229,10 @@ def _result(client: BackendClient, args: argparse.Namespace) -> Any:
         return _invoke(client, args, "review-job" if command == "review" else "preflight")
     if command == "connect-usb":
         _require_confirmation(args)
-        return _invoke(client, args, "connect-usb", port=args.port_opt or args.port_pos)
+        values = {"port": args.port_opt or args.port_pos}
+        if args.job_mode:
+            values["job_mode"] = True
+        return _invoke(client, args, "connect-usb", **values)
     if command == "connect-wifi":
         _require_confirmation(args)
         return _invoke(client, args, "connect-wifi", host=args.host_opt or args.host_pos,
@@ -241,8 +249,8 @@ def _result(client: BackendClient, args: argparse.Namespace) -> Any:
         return _invoke(client, args, "jog", axis=args.axis_opt or args.axis_pos,
                        distance=args.distance_opt if args.distance_opt is not None else args.distance_pos,
                        feed=args.feed)
-    if command in {"home", "hold", "resume", "cancel-jog", "return-reference", "return-work-zero"}:
-        if command in {"home", "return-reference", "return-work-zero"}:
+    if command in {"home", "hold", "resume", "cancel-jog", "return-reference", "return-work-zero", "return-work-xy-at-home"}:
+        if command == "home" or command.startswith("return-"):
             _require_confirmation(args)
         action = command
         return _invoke(client, args, action, **({"feed": args.feed} if hasattr(args, "feed") else {}))
@@ -263,6 +271,13 @@ def _result(client: BackendClient, args: argparse.Namespace) -> Any:
     if command == "start":
         _require_confirmation(args)
         return _invoke(client, args, "start-job", token=args.token)
+    if command == "start-job-queue":
+        _require_confirmation(args)
+        return _invoke(client, args, command, paths=[str(path.resolve()) for path in args.paths],
+                       same_tool_confirmed=args.same_tool_confirmed)
+    if command == "cancel-job-queue":
+        _require_confirmation(args)
+        return _invoke(client, args, command)
     if command in {"pause", "abort-job"}:
         _require_confirmation(args)
         return _invoke(client, args, "pause-job" if command == "pause" else "abort-job",

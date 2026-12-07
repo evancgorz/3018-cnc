@@ -15,9 +15,9 @@ class ConnectionSettings:
     usb_port: str = ""
 
     def validate(self) -> None:
-        if not self.wifi_host.strip():
+        if self.preferred_transport == "Wi-Fi TCP" and not self.wifi_host.strip():
             raise ValueError("Wi-Fi host cannot be empty")
-        if not 1 <= self.wifi_port <= 65535:
+        if self.preferred_transport == "Wi-Fi TCP" and not 1 <= self.wifi_port <= 65535:
             raise ValueError("TCP port must be between 1 and 65535")
         if self.preferred_transport not in {"USB serial", "Wi-Fi TCP"}:
             raise ValueError("Preferred transport must be USB serial or Wi-Fi TCP")
@@ -33,6 +33,9 @@ class ConnectionSettingsStore:
         if not self.path.exists():
             return ConnectionSettings()
         settings = ConnectionSettings(**json.loads(self.path.read_text(encoding="utf-8")))
+        if settings.preferred_transport == "Wi-Fi TCP":
+            settings = ConnectionSettings(settings.wifi_host, settings.wifi_port, "USB serial", settings.usb_port)
+            self.save(settings)
         settings.validate()
         return settings
 

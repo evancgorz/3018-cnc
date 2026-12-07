@@ -1,0 +1,41 @@
+{
+  "grid_pitch_mm": 0.1,
+  "outer_tab_core_minimum_mm": [
+    [
+      1.25,
+      1.25,
+      1.25,
+      1.25
+    ],
+    [
+      1.25,
+      1.25,
+      1.25,
+      1.25
+    ]
+  ],
+  "window_bridge_core_minimum_mm": [
+    1.25,
+    1.25
+  ],
+  "floor_evidence": {
+    "Fine V-bit engraving": {
+      "minimum_peak_depth_mm": 0.55,
+      "minimum_sampled_region_at_floor_percent": 27.6
+    },
+    "Flat-bit recessed dots above the photo": {
+      "minimum_peak_depth_mm": 0.8,
+      "minimum_sampled_region_at_floor_percent": 100.0
+    },
+    "Decorative through-cuts and ribbon holes": {
+      "minimum_peak_depth_mm": 3.6,
+      "minimum_sampled_region_at_floor_percent": 99.9
+    },
+    "Photo window breakthrough around two bridges": {
+      "minimum_peak_depth_mm": 3.6,
+      "minimum_sampled_region_at_floor_percent": 99.5
+    }
+  },
+  "maximum_programmed_y_mm": 169.336,
+  "remaining_y_from_datum_mm": 0.664
+}

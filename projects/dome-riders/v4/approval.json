@@ -1,0 +1,21 @@
+{
+  "approved_on": "2026-11-08",
+  "approval": "User explicitly approved exact V4 top and depth preview in this chat",
+  "approved_preview_report_sha256": "38000975497da8105bae62b2993c4a6954c48ee6dd504398d73d6dd9fb887aec",
+  "approved_render_sha256": {
+    "plan.json": "75c6f48e0ee4857d839a14b109e3d629d916a77ddab17f7bd48cb8b2787d9e5c",
+    "freecad-paths.json": "ca556685e14b207d9481bf175a8774f064aee73c47bcd887d291330c3a46dcee",
+    "top-preview.png": "a218a459913f673d137c3fd88a68fbff39a6a126f3585a0efdff780824ac396e",
+    "depth-preview.png": "f1c4b46e43327947a6165bb1b0296017eb64af7da22ddd141b28cc8ff75131da"
+  },
+  "physical_setup_verified": false,
+  "physical_preflight_required": [
+    "Confirm current stock and complete design fit",
+    "Install the specified cutter and confirm work zero for each tool",
+    "Complete Pine physical preflight before starting"
+  ],
+  "job_hashes": {
+    "dome-riders-v4-flat-bit.nc": "9dfeb23eb8668704776a68cad924577f9c8945d87659819db2b5c0bd10e85b6a",
+    "dome-riders-v4-vbit.nc": "5ffda5983b4e27da3ed9f57dbe40628f2be2eec0ac890078c3a9d3b41b23b80e"
+  }
+}

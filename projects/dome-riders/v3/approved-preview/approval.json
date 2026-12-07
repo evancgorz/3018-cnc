@@ -1,0 +1,11 @@
+{
+  "approved_preview_report_sha256": "27d81c9037b3d8d6ad9bbce3fe3ce085e851836c2d6e85d6ade5d8ad18fb253f",
+  "approval": "Operator explicitly approved corrected preview-c in this chat on 2026-11-07",
+  "metadata_only_change": "Resolve preview approval; move physical setup checks to mandatory preflight",
+  "physical_setup_verified": false,
+  "physical_preflight_required": [
+    "Verify current stock, flatness and tool Z at setup",
+    "Confirm the complete design fits the clamped clear area",
+    "Complete Pine physical preflight before starting each tool job"
+  ]
+}

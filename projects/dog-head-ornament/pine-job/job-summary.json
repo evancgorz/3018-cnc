@@ -1,0 +1,129 @@
+[
+  {
+    "filename": "01-dog-ornament-v-bit.nc",
+    "programSha256": "66151e5d8c9d00de42b2eafbf06adf7c7b0e99ea559497174cd2a066995b9852",
+    "releaseStatus": "Approved design. Complete Pine physical preflight.",
+    "pending_review": [],
+    "tool": {
+      "type": "30-degree V-bit, 0.1 mm tip"
+    },
+    "workOrigin": "XY lower-left corner of the clear cutting area. Z0 at stock top for each tool.",
+    "stock_mm": [
+      152.4,
+      203.2,
+      3.25
+    ],
+    "required_clear_area_xy_mm": [
+      107,
+      116
+    ],
+    "operations": [
+      "Level 6 face engraving"
+    ],
+    "preview_report_sha256": "59b732540db658437130f9cfb0aa0b27eba7b6ca179e195e727e8940f0735fbe",
+    "posting_report_sha256": "2769505c8ead9d32bd49cb887939d42b8704f37f9d66622423d9b7aedc8c6dca",
+    "preview_motion_match": true,
+    "motion": {
+      "commands": 33812,
+      "bounds_mm": {
+        "min": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.6
+        },
+        "max": {
+          "x": 99.2793672,
+          "y": 98.6366599,
+          "z": 3.0
+        }
+      },
+      "feed_based_seconds": 12023.387966977674,
+      "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+      "cut_distance_mm": 51530.90606555975,
+      "feed_distance_mm": 53088.35606555942,
+      "plunge_distance_mm": 1557.449999999987,
+      "rapid_distance_mm": 2985.1471040792608,
+      "rapid_xy_distance_mm": 1424.697104079273,
+      "rapid_z_distance_mm": 1560.449999999987,
+      "rapid_segments": 1358,
+      "retract_count": 452,
+      "nonzero_cut_segments": 132110,
+      "median_cut_segment_mm": 0.14663289025302817,
+      "p95_cut_segment_mm": 2.068041610923453,
+      "cut_segments_at_most_0_1mm": 44612,
+      "cut_segments_at_most_0_1mm_percent": 33.768829006131256,
+      "cut_segments_at_most_0_25mm": 95028,
+      "cut_segments_at_most_0_25mm_percent": 71.93096661872681,
+      "cut_junctions": 131656,
+      "cut_junctions_at_least_90_degrees": 2535,
+      "cut_junctions_at_least_90_degrees_percent": 1.9254724433371817,
+      "cut_junctions_at_least_135_degrees": 938,
+      "cut_junctions_at_least_135_degrees_percent": 0.7124627817949809,
+      "retracts_per_1000_commands": 13.368035017153673
+    }
+  },
+  {
+    "filename": "02-dog-ornament-flat-bit.nc",
+    "programSha256": "b9b8d17ff3e9ba50e45425badfdba14ae6108570c8a479834d0e660c9e5611bc",
+    "releaseStatus": "Approved design. Complete Pine physical preflight.",
+    "pending_review": [],
+    "tool": {
+      "type": "3.175 mm flat endmill"
+    },
+    "workOrigin": "XY lower-left corner of the clear cutting area. Z0 at stock top for each tool.",
+    "stock_mm": [
+      152.4,
+      203.2,
+      3.25
+    ],
+    "required_clear_area_xy_mm": [
+      107,
+      116
+    ],
+    "operations": [
+      "4.6 mm ribbon hole",
+      "Head-shaped profile with four tabs"
+    ],
+    "preview_report_sha256": "59b732540db658437130f9cfb0aa0b27eba7b6ca179e195e727e8940f0735fbe",
+    "posting_report_sha256": "2769505c8ead9d32bd49cb887939d42b8704f37f9d66622423d9b7aedc8c6dca",
+    "preview_motion_match": true,
+    "motion": {
+      "commands": 1825,
+      "bounds_mm": {
+        "min": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -3.6
+        },
+        "max": {
+          "x": 105.10955398624512,
+          "y": 108.02703259638815,
+          "z": 3.0
+        }
+      },
+      "feed_based_seconds": 2588.860948289637,
+      "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+      "cut_distance_mm": 3789.3208434594353,
+      "feed_distance_mm": 3816.5398253712497,
+      "plunge_distance_mm": 13.199998999999995,
+      "rapid_distance_mm": 178.02745452704713,
+      "rapid_xy_distance_mm": 161.82745552704714,
+      "rapid_z_distance_mm": 16.199999,
+      "rapid_segments": 12,
+      "retract_count": 2,
+      "nonzero_cut_segments": 11205,
+      "median_cut_segment_mm": 0.1773427673965604,
+      "p95_cut_segment_mm": 0.6990080665054674,
+      "cut_segments_at_most_0_1mm": 3025,
+      "cut_segments_at_most_0_1mm_percent": 26.996876394466756,
+      "cut_segments_at_most_0_25mm": 7507,
+      "cut_segments_at_most_0_25mm_percent": 66.99687639446675,
+      "cut_junctions": 11183,
+      "cut_junctions_at_least_90_degrees": 0,
+      "cut_junctions_at_least_90_degrees_percent": 0.0,
+      "cut_junctions_at_least_135_degrees": 0,
+      "cut_junctions_at_least_135_degrees_percent": 0.0,
+      "retracts_per_1000_commands": 1.095890410958904
+    }
+  }
+]

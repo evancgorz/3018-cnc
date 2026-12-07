@@ -1,0 +1,17 @@
+{
+  "sampling_mm": 0.1,
+  "tab_centers_retained_mm": [
+    1.25,
+    1.25,
+    1.25,
+    1.25
+  ],
+  "added_grooves": {},
+  "caveat": "Sampled cutter geometry only. Finish durability requires a same-stock sanding test.",
+  "tab_core_minimum_retained_mm": [
+    1.25,
+    1.25,
+    1.25,
+    1.25
+  ]
+}

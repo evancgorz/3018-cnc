@@ -1,0 +1,62 @@
+{
+  "programSha256": "dd1c1a8d89b549fd5e43f4ee6f680700b0f291329c8b338083aa13fa74b2ff64",
+  "releaseStatus": "Review candidate. Machining approval pending.",
+  "pending_review": [
+    "Approve exact V4 native-path preview before machining",
+    "Verify current stock, flatness and tool Z at setup"
+  ],
+  "bundle": "Hanger hole",
+  "preview_report_sha256": "38000975497da8105bae62b2993c4a6954c48ee6dd504398d73d6dd9fb887aec",
+  "tool": {
+    "type": "Flat endmill"
+  },
+  "workOrigin": "Lower-left corner of operator-confirmed clear area; Z zero at stock top",
+  "freecad_version": [
+    "1",
+    "1",
+    "4",
+    "20260928 (Git shallow)",
+    "Unknown",
+    "2026/09/28 13:46:34",
+    "(HEAD detached at 4fd3bf320)",
+    "4fd3bf320d9566a27e60069fc8387448aaa3a094"
+  ],
+  "motion": {
+    "commands": 55,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -3.6
+      },
+      "max": {
+        "x": 53.64219211033805,
+        "y": 107.1521919851914,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 37.41139241400563,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 28.48019197974163,
+    "feed_distance_mm": 35.080191979741635,
+    "plunge_distance_mm": 6.599999999999998,
+    "rapid_distance_mm": 129.22988804222916,
+    "rapid_xy_distance_mm": 119.62988804222915,
+    "rapid_z_distance_mm": 9.6,
+    "rapid_segments": 7,
+    "retract_count": 1,
+    "nonzero_cut_segments": 858,
+    "median_cut_segment_mm": 0.0340676813532058,
+    "p95_cut_segment_mm": 0.03595909914107767,
+    "cut_segments_at_most_0_1mm": 858,
+    "cut_segments_at_most_0_1mm_percent": 100.0,
+    "cut_segments_at_most_0_25mm": 858,
+    "cut_segments_at_most_0_25mm_percent": 100.0,
+    "cut_junctions": 847,
+    "cut_junctions_at_least_90_degrees": 0,
+    "cut_junctions_at_least_90_degrees_percent": 0.0,
+    "cut_junctions_at_least_135_degrees": 0,
+    "cut_junctions_at_least_135_degrees_percent": 0.0,
+    "retracts_per_1000_commands": 18.181818181818183
+  }
+}

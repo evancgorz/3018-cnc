@@ -1,0 +1,155 @@
+{
+  "preparation_only": true,
+  "no_serial_access": true,
+  "no_firmware_flashed": true,
+  "makerbase_commit": "fcedc0ebb0e73e4e45024685bd0464f60a8fc355",
+  "fluidnc_release": "v4.1.1",
+  "files": [
+    {
+      "path": "downloads\\fluidnc-v4.1.1-win64.zip",
+      "url": "https://github.com/bdring/FluidNC/releases/download/v4.1.1/fluidnc-v4.1.1-win64.zip",
+      "sha256": "3deea94c1f3e74183c32879bd1ff9e77e60045326af16c8e983d37b836b487a6",
+      "bytes": 26277219,
+      "upstream_digest_verified": true
+    },
+    {
+      "path": "vendor-candidates\\V2.1.0_H24_20220511_01_N_CNC.bin",
+      "url": "https://raw.githubusercontent.com/makerbase-mks/MKS-DLC32/fcedc0ebb0e73e4e45024685bd0464f60a8fc355/MKS-DLC32-main/firmware/TS24/CNC/Normal/Board_V2.0/V2.1.0_H24_20220511_01_N_CNC.bin",
+      "sha256": "9d44c9526fd10560ac8925a0a97cdad11f425534bf4b9712c0beabb527af5abb",
+      "bytes": 4194304,
+      "upstream_digest_verified": false
+    },
+    {
+      "path": "vendor-candidates\\V2.1.0_H35_20220526_02_N_CNC.bin",
+      "url": "https://raw.githubusercontent.com/makerbase-mks/MKS-DLC32/fcedc0ebb0e73e4e45024685bd0464f60a8fc355/MKS-DLC32-main/firmware/TS35/CNC/Normal/Board_v2.0/V2.1.0_H35_20220526_02_N_CNC.bin",
+      "sha256": "124e43fe3c47742a459f3c22366c63ca767f36bef574aad993729aa82a107c90",
+      "bytes": 4194304,
+      "upstream_digest_verified": false
+    },
+    {
+      "path": "sources\\fluidnc-board-reference.md",
+      "url": "https://raw.githubusercontent.com/bdring/fluidnc-wiki-content/main/hardware/3rd-party/MKS_DLC32.md",
+      "sha256": "e52d2483be77cb08de0122c1d4ceb8598c1d0dcb872318cfdd9f6c47ba0cd28d",
+      "bytes": 11752,
+      "upstream_digest_verified": false
+    },
+    {
+      "path": "sources\\UPSTREAM-LASER-EXAMPLE-DO-NOT-INSTALL.yaml",
+      "url": "https://raw.githubusercontent.com/bdring/fluidnc-config-files/main/official/MKS_DLC32_21_XYZ.yaml",
+      "sha256": "95f5d7b6cd6052171f7710e54cf3bfebc7d79ad23b1906825ef54bafcd768a1f",
+      "bytes": 3042,
+      "upstream_digest_verified": false
+    },
+    {
+      "path": "local-settings-backup\\automatic-continuation-preference.json",
+      "source": "config\\automatic-continuation-preference.json",
+      "sha256": "d31e41ab7a034e2124860978b6e38a3c4449578e14bae1fdf2e29ef84a604687",
+      "bytes": 17,
+      "kind": "local-settings-only-not-chip-backup"
+    },
+    {
+      "path": "local-settings-backup\\automatic-continuation.json",
+      "source": "config\\automatic-continuation.json",
+      "sha256": "e6d3f5887001ad7a256c6f706c82631ecd56885a313ca57fe3bd6b4768ed7754",
+      "bytes": 1893,
+      "kind": "local-settings-only-not-chip-backup"
+    },
+    {
+      "path": "local-settings-backup\\connection.json",
+      "source": "config\\connection.json",
+      "sha256": "ff6a9e20690eb0b48a1b770826086eddf174d97e3c23e7cc5f0189d117535e49",
+      "bytes": 121,
+      "kind": "local-settings-only-not-chip-backup"
+    },
+    {
+      "path": "local-settings-backup\\homing-declarations.json",
+      "source": "config\\homing-declarations.json",
+      "sha256": "fe7ec3777285b04e5a685f852524757dd3c0c9a3e1a25b992a0aa7c133228ec8",
+      "bytes": 443,
+      "kind": "local-settings-only-not-chip-backup"
+    },
+    {
+      "path": "local-settings-backup\\live.json",
+      "source": "config\\live.json",
+      "sha256": "cbd768e94310b5feb40307221259c191f354e40a7f9ca5d9de88621e5be9015b",
+      "bytes": 335,
+      "kind": "local-settings-only-not-chip-backup"
+    },
+    {
+      "path": "local-settings-backup\\machine-profile.example.json",
+      "source": "config\\machine-profile.example.json",
+      "sha256": "f3a5f3220d6d3be1aa8c8522e55db0ebe8cdb5f691765d01c9b16762c8d513d2",
+      "bytes": 118,
+      "kind": "local-settings-only-not-chip-backup"
+    },
+    {
+      "path": "local-settings-backup\\machine-profile.json",
+      "source": "config\\machine-profile.json",
+      "sha256": "a48cf1f5aba99fcd741cb695b80323476af9c4c16baaa744498c478490d535df",
+      "bytes": 122,
+      "kind": "local-settings-only-not-chip-backup"
+    },
+    {
+      "path": "local-settings-backup\\machines.json",
+      "source": "config\\machines.json",
+      "sha256": "87102bf447da193df0958f3fc4a813ce4bc5b66ebf837ac6ec3827d5c2024a9d",
+      "bytes": 1983,
+      "kind": "local-settings-only-not-chip-backup"
+    },
+    {
+      "path": "local-settings-backup\\step-prepare.json",
+      "source": "config\\step-prepare.json",
+      "sha256": "ca49343123de1b7ae220656ff7f90e8ab2eeb3fce9add146d3b38be3dab1de76",
+      "bytes": 310,
+      "kind": "local-settings-only-not-chip-backup"
+    },
+    {
+      "path": "local-settings-backup\\ui-preferences.json",
+      "source": "config\\ui-preferences.json",
+      "sha256": "fa165dd407ea067d9ea16382fed8f2174d08b65e04fad45672ba54e90f397368",
+      "bytes": 136,
+      "kind": "local-settings-only-not-chip-backup"
+    },
+    {
+      "path": "local-settings-backup\\work-zero.json",
+      "source": "config\\work-zero.json",
+      "sha256": "ad6bea3f6124eed5c64cb204df91cc697a495723cd3bd80e57615613fbef2038",
+      "bytes": 244,
+      "kind": "local-settings-only-not-chip-backup"
+    },
+    {
+      "path": "local-settings-backup\\z-touch-plates.json",
+      "source": "config\\z-touch-plates.json",
+      "sha256": "34bedd74799c33eeb46a17e38449497411dc6300c6a06abe92ec71940de4608a",
+      "bytes": 417,
+      "kind": "local-settings-only-not-chip-backup"
+    },
+    {
+      "path": "noradio-candidate\\esp32-noradio-firmware.elf",
+      "url": "https://github.com/bdring/FluidNC/releases/download/v4.1.1/esp32-noradio-firmware.elf",
+      "sha256": "435ec85111001ae5a245cf672f119ba01c24cf1da096803cd076b81685d058e6",
+      "bytes": 49984324,
+      "upstream_digest_verified": true
+    },
+    {
+      "path": "noradio-candidate/firmware.bin",
+      "sha256": "5a08b70f07734e2297f03c8fd5e92c0548e929ad433d6dee2f1b649f8426b1d7",
+      "derived_from": "esp32-noradio-firmware.elf",
+      "tool": "esptool5.1.0 elf2image",
+      "status": "offline conversion only; not approved for flashing",
+      "image_header": "ESP32,DIO,80MHz,4MB per upstream ESP32 build target; actual chip capacity still unverified"
+    },
+    {
+      "path": "fluidnc-v4.1.1\\fluidnc-v4.1.1-win64\\win64\\esptool.exe",
+      "sha256": "a5aeedac428eee8b45e55dd5ad8a0f4f62adf8bee74f9d02c81e3e088219eee9",
+      "bytes": 13269464,
+      "source": "digest-verified official release zip"
+    },
+    {
+      "path": "sources\\fluidnc-v4.1.1-platformio.ini",
+      "url": "https://raw.githubusercontent.com/bdring/FluidNC/v4.1.1/platformio.ini",
+      "sha256": "a9a1f4b00cebedd26fcb90b6b87c364473078c9b121a12dd4f321396550c646f",
+      "bytes": 22830
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "original_sha256": "a0e7f7008aebdecc6422590da06ebee3a046bf2584414fb21341424cee66dc94",
+  "accepted_commands": 102,
+  "restart_source_command_zero_based": 3,
+  "preamble_commands": 4,
+  "original_tail_exact": true,
+  "rewind_minimum_commands": 32
+}

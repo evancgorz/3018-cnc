@@ -4,6 +4,7 @@ import QtQuick.Controls
 CheckBox {
     id: root
     required property var palette
+    property color labelColor: palette.text
     spacing: 10
     implicitHeight: 30
 
@@ -30,7 +31,7 @@ CheckBox {
     contentItem: Text {
         leftPadding: root.indicator.width + root.spacing
         text: root.text
-        color: root.enabled ? root.palette.text : root.palette.subtle
+        color: root.enabled ? root.labelColor : root.palette.subtle
         font: root.font
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight

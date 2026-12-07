@@ -1,0 +1,20 @@
+{
+  "design_preview": true,
+  "overall_mm": [
+    99.988,
+    96.839
+  ],
+  "depths_mm_below_surface": [
+    0,
+    0.25,
+    0.55
+  ],
+  "areas_mm2": [
+    2034.91,
+    4089.9,
+    240.25
+  ],
+  "minimum_remaining_stock_mm": 2.7,
+  "minimum_shallow_margin_to_deep_detail_mm": 1.198,
+  "depths_are_provisional": true
+}

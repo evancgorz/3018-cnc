@@ -390,11 +390,14 @@ def test_view_model_start_requires_review_and_preflight_before_confirmation(tmp_
 
 def test_review_and_run_no_longer_use_filename_only_green_checks() -> None:
     qml = (Path(__file__).parents[1] / "src" / "ttc3018_control" / "qt" / "qml" / "Main.qml").read_text(encoding="utf-8")
-    review = qml[qml.index('objectName: "guidedReviewPage"'):qml.index('// Run — physical preflight')]
-    run = qml[qml.index('// Run — physical preflight'):qml.index('// Machine\n')]
+    run_start = qml.index('Item { objectName: "guidedRunPage"')
+    review = qml[qml.index('objectName: "guidedReviewPage"'):run_start]
+    run = qml[run_start:qml.index('// Machine\n')]
     assert "review_facts" in review and "review_facts" in run
     assert 'job_file !== "No G-code loaded"' not in review
-    assert 'job_file !== "No G-code loaded"' not in run
+    assert 'objectName: "runValidationSummary"' in run
+    assert 'appViewModel.review_facts.bounds_checked' in run
+    assert '"Envelope validation passed"' not in run
 
 
 def test_review_facts_are_typed_and_unknown_collision_is_not_green(tmp_path) -> None:

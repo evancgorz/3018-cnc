@@ -233,6 +233,82 @@ def test_controller_returns_to_persisted_work_zero_without_fresh_wco(tmp_path) -
     assert sent == [b"$J=G91 G21 Z23 F500\n"]
 
 
+def test_return_work_xy_raises_to_home_without_using_saved_z(tmp_path) -> None:
+    from ttc3018_control.application.controller import ApplicationController
+
+    WorkZeroStore(tmp_path / "config" / "work-zero.json").save(SavedWorkZero(35, 40, 12))
+    controller = ApplicationController(tmp_path)
+    controller.session.profile = MachineProfile(travel_x=300, travel_y=180, travel_z=45, safe_z=30)
+    transport = _Transport()
+    transport.connected = True
+    sent = []
+    transport.send_line = lambda command, display_text=None: sent.append(command)
+    controller.set_transport_for_testing(transport)
+    controller.apply_status(GrblStatus("Idle", machine_position=Position(10, 20, 3), spindle=0))
+    assert controller.establish_reference().accepted
+    controller.apply_status(GrblStatus("Idle", machine_position=Position(20, 30, 10), spindle=0))
+    assert controller.return_to_work_xy_at_home().accepted
+    assert sent == [b"$J=G91 G21 Z38 F500\n"]
+    assert controller.motion._position_queue == [("X", 15, 500), ("Y", 10, 500)]
+
+
+def test_backend_job_completion_parks_at_configured_home_z_first(tmp_path) -> None:
+    from dataclasses import replace
+    from ttc3018_control.application.controller import ApplicationController
+    from ttc3018_control.machine_config import AxisEnd
+
+    controller = ApplicationController(tmp_path)
+    controller.session.profile = MachineProfile(travel_x=300, travel_y=180, travel_z=45, safe_z=30)
+    definition = controller.machine_definition
+    controller._machine_definition = replace(definition, axes={
+        **definition.axes, "X": replace(definition.axes["X"], switch_end=AxisEnd.MIN)})
+    transport = _Transport()
+    transport.connected = True
+    sent = []
+    transport.send_line = lambda command, display_text=None: sent.append(command)
+    controller.set_transport_for_testing(transport)
+    controller.apply_status(GrblStatus("Idle", machine_position=Position(10, 20, 3), spindle=0))
+    assert controller.establish_reference().accepted
+    offset = Position(35, 40, 12)
+    idle = GrblStatus("Idle", machine_position=Position(20, 30, 10), work_offset=offset, spindle=0)
+    controller.apply_status(idle)
+    assert controller.job.start(("G1 X1", "M5", "M2")).accepted
+    assert controller.handle_response("ok")
+    controller.apply_status(idle)
+    assert sent[-1] == b"M5\n"
+    assert not controller.motion_busy
+    assert controller.handle_response("ok")
+    controller.apply_status(idle)
+    assert sent[-1] == b"M5\n"
+    assert not controller.motion_busy
+    assert controller.handle_response("ok")
+    controller.apply_status(GrblStatus("Idle", machine_position=idle.machine_position,
+                                     work_offset=offset, spindle=1000))
+    assert not controller.motion_busy
+    controller.apply_status(idle)
+    assert sent[-1] == b"$J=G91 G21 Z38 F500\n"
+    assert controller.motion._position_queue == [("X", -10, 500.0), ("Y", 170, 500.0)]
+    assert controller.work_offset == offset
+    assert not any(line.startswith(b"$H") or b"G10" in line for line in sent)
+
+
+def test_post_job_home_does_not_move_without_trusted_reference(tmp_path) -> None:
+    from ttc3018_control.application.controller import ApplicationController
+
+    notices = []
+    controller = ApplicationController(tmp_path, on_notice=notices.append)
+    controller.session.profile = MachineProfile(travel_x=300, travel_y=180, travel_z=45, safe_z=30)
+    transport = _Transport()
+    transport.connected = True
+    sent = []
+    transport.send_line = lambda command, display_text=None: sent.append(command)
+    controller.set_transport_for_testing(transport)
+    controller.apply_status(GrblStatus("Idle", machine_position=Position(20, 30, 10), spindle=0))
+    controller._return_home_after_job()
+    assert sent == []
+    assert "return home unavailable" in notices[-1]
+
+
 def test_controller_rejects_overlapping_motion_and_job_start_without_preflight(tmp_path) -> None:
     from ttc3018_control.application.controller import ApplicationController
 
@@ -567,24 +643,70 @@ def test_job_service_remaining_time_is_pause_aware_and_stops_at_motion_idle() ->
         lambda _realtime: None,
         clock=lambda: now[0],
     )
-    service.load_generated("G21 G90\nG1 X60 F60\nM5\nM2\n", "timed.nc")
+    service.load_generated("G21 G90\nG1 X30 F60\nG1 X60 F60\nM5\nM2\n", "timed.nc")
 
     assert service.estimated_seconds == pytest.approx(60.0)
     assert service.start().accepted
     now[0] = 10.0
     assert service.elapsed_seconds == pytest.approx(10.0)
-    assert service.remaining_seconds == pytest.approx(50.0)
+    assert service.remaining_seconds == pytest.approx(60.0)
+    assert service.handle_response("ok")
+    assert service.remaining_seconds == pytest.approx(60.0)
 
     assert service.pause().accepted
     now[0] = 30.0
     assert service.elapsed_seconds == pytest.approx(10.0)
+    assert service.remaining_seconds == pytest.approx(60.0)
     assert service.resume().accepted
     now[0] = 35.0
     assert service.elapsed_seconds == pytest.approx(15.0)
 
     assert service.handle_response("ok")
+    assert service.remaining_seconds == pytest.approx(30.0)
+    assert service.handle_response("ok")
+    assert service.remaining_seconds is None
     service.observe_status(GrblStatus("Idle", spindle=0))
     assert service.elapsed_seconds == pytest.approx(15.0)
+    assert service.remaining_seconds == 0
+
+
+def test_continuations_keep_elapsed_and_learned_eta_but_ignore_recovery_time() -> None:
+    now = [0.0]
+    service = JobService(MachineSession(), lambda _line: None, lambda _realtime: None, clock=lambda: now[0])
+    service.load_generated("G21 G90\nG1 X1 F60\nG1 X21 F60\nG1 X101 F60\n", "original.nc")
+    assert service.start().accepted
+    assert service.handle_response("ok")  # setup has no nominal motion time
+    assert service.handle_response("ok")  # one nominal second, no stable measurement yet
+    assert service.remaining_seconds == pytest.approx(100)
+    now[0] = 60
+    assert service.handle_response("ok")  # 21 s nominal completed over 60 s
+    learned = service.remaining_seconds / 80
+    assert 1.6 < learned < 2
+    service.fail_transport("connection lost")
+    checkpoint = service.timing_checkpoint()
+
+    for delay in (300, 200):
+        now[0] += delay
+        service.load_generated("G21 G90\nG4 P2\nG1 X20 F60\nG1 X80 F60\n", "continuation.nc")
+        assert service.start().accepted
+        service.restore_continuation_timing(checkpoint, preamble_commands=2)
+        assert service.elapsed_seconds == pytest.approx(checkpoint[0])
+        assert service.estimated_seconds == pytest.approx(101)
+        assert service.remaining_seconds == pytest.approx(82 * learned)
+        assert service.handle_response("ok")
+        now[0] += 2
+        assert service.handle_response("ok")
+        assert service.remaining_seconds == pytest.approx(80 * learned)
+        assert service.elapsed_seconds == pytest.approx(checkpoint[0] + 2)
+        service.fail_transport("connection lost again")
+        checkpoint = service.timing_checkpoint()
+
+    assert checkpoint[0] == pytest.approx(64)
+    service.load_generated("G1 X80 F60\n", "unrelated.nc")
+    assert service.start().accepted
+    assert service.elapsed_seconds == 0
+    assert service.estimated_seconds == pytest.approx(80)
+    assert service.remaining_seconds == pytest.approx(80)
 
 
 def test_pause_confirmation_requires_a_post_request_complete_hold_report() -> None:
@@ -612,6 +734,14 @@ def test_job_service_rejects_mid_program_spindle_or_program_stop() -> None:
         outcome = service.start(commands)
         assert not outcome.accepted
         assert "standalone terminal" in outcome.message
+
+
+def test_job_service_records_the_rejected_queued_command() -> None:
+    service = JobService(MachineSession(), lambda _command: None, lambda _command: None)
+    assert service.start(("G1 X1 F100", "G2 X2 Y0 I0.5 J0", "G1 X3")).accepted
+    assert service.handle_response("ok")
+    assert service.handle_response("error:33")
+    assert service.streamer.error == "error:33 at queued command 2 of 3 — G2 X2 Y0 I0.5 J0"
 
 
 @pytest.mark.parametrize("failure", ["error:2", "ALARM:1"])
@@ -701,9 +831,9 @@ def test_job_service_uses_dlc32_reported_rx_capacity() -> None:
 
     assert service.start(tuple("G1 X1" for _ in range(200))).accepted
 
-    assert service.streamer.buffer_capacity == 512
-    assert len(lines) == 85
-    assert service.streamer.buffered_bytes == 510
+    assert service.streamer.buffer_capacity == 256
+    assert len(lines) == 42
+    assert service.streamer.buffered_bytes == 252
 
 
 def test_job_service_recovers_missing_final_ack_only_from_idle_empty_dlc32() -> None:
@@ -714,6 +844,9 @@ def test_job_service_recovers_missing_final_ack_only_from_idle_empty_dlc32() -> 
     )
     service.observe_status(GrblStatus("Idle", fields={"Bf": "15,1200"}))
     assert service.start(("M3 S1000", "G1 X1 F100")).accepted
+    assert service.streamer.awaiting_ack
+    service.observe_status(GrblStatus("Idle", fields={"Bf": "15,512"}))
+    assert service.state == "running"
     assert service.streamer.awaiting_ack
 
     service.observe_status(

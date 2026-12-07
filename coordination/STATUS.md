@@ -1,8 +1,91 @@
 # Current Status
 
-Updated: 2026-11-06
+Updated: 2026-11-07
 
 ## Active
+
+2026-11-21. /root reached Step 6 for C-150. Seven stages and ten holding cores verified. Reached Step 8. Both programs verified; V-bit pass loaded in Pine with matched report, Idle and spindle off.
+
+2026-11-21. /root completed C-149. Stock and both centers preserved with each piece turned 90° counterclockwise.
+
+2026-11-21. /root completed the C-148 layout checkpoint. One engraved front and one solid backing both turned 90° across the 8 in edge.
+
+2026-11-20. /root reached the C-147 machining approval checkpoint. One selected V-bit and flat-bit preview, with the matching solid backing verified and the window waste labeled.
+
+2026-11-20. /root reached the C-146 machining-review checkpoint. Both wallet-print previews passed the FreeCAD checks and retain 1.25 mm at all tab and bridge cores. Work Y peaks at 169.336 mm with the inboard datum. Exact preview and mounted setup approval pending.
+
+2026-11-20. /root reached the C-145 wallet-print design checkpoint. Both layouts fit Walgreens' 2 × 3 in wallet print with four small corner clips. The four decorative dots over the print are recessed.
+
+2026-11-20. /root reached the C-144 design checkpoint. Both upright and staggered layouts preserve the original sizes. Nominal cutter-center Y span is 168.47 mm within the saved 170 mm travel. Native CAM and mounted setup remain to be reviewed for this layout.
+
+2026-11-20. /root reached the C-143 design checkpoint. Two editable layouts and a reviewed image show each part independently rotated 90° around its original center. Full size verified on the 6 × 8 in portrait sheet.
+
+2026-11-20. /root reached the C-142 portrait stock size checkpoint. Both 90° rotated pieces fit across 152.4 mm at 73 percent. Await approval of the 37.08 × 46.36 mm photo window before adapting features for the cutter.
+
+2026-11-20. /root verified and rendered the C-141 side-by-side layout in machine coordinates. Both pieces fit full-size on 203.2 × 152.4 mm stock, with the backing left and both loops facing +X. Native paths and report hashes match the previous review.
+
+2026-11-20. /root reached the C-141 machining review checkpoint. Both native cutter sweeps use 3.25 mm plywood and verify 1.25 mm retained at the eight outer tab cores and two window bridges in each layout. Await exact preview approval and setup confirmation before posting.
+
+2026-11-20. /root reached the C-140 design checkpoint. V-bit and flat-bit-only artwork includes front detail cutouts and a common backing. Dimensions, part connectivity and photo clearance checked offline. Await artwork selection and measured stock for machining review.
+
+2026-11-18. /root reached the C-139 file handoff checkpoint. Approved V-bit and flat-bit programs posted and verified with matched Pine reports. V-bit 59,293 parsed commands, max depth 0.30 mm. Flat file matches the prior copy. Physical setup and start remain operator actions.
+
+2026-11-18. /root reached the C-139 machining review checkpoint. Native CAM and sampled sweep verify 0.10 mm lowered eye accents, 0.30 mm main field and four 1.25 mm tab cores. Field uses two 0.15 mm passes. Feed-based estimate 329.5 min engraving and 43.3 min flat cutting. Await exact preview approval.
+
+2026-11-18. /root reached the C-139 artwork approval checkpoint. Viewer-left upper and lower highlights widened 0.25 mm per side and glint enlarged 0.18 mm radially. Main field proposed at 0.30 mm, up from 0.22 mm. Editable geometry and comparison reviewed. Native CAM follows artwork approval.
+
+2026-11-17. /root reached C-138 offcut review checkpoint. FreeCAD and sampled cutter sweep verify the full-scale near eye at 0.10 and 0.22 mm using the approved engraving settings. No NC export or live Pine access.
+
+2026-11-17. /root reached the C-137 posting checkpoint after operator approval. Both files match the approved motion and have matching Pine reports. Same-stock finish check and physical setup remain with the operator. No live Pine access.
+
+2026-11-17. /root reached the C-137 tool-aware preview checkpoint. Compared two support widths and checked the original photo, approved level 6, and revised portrait together. 99.929% of the original dark geometry retained, seven delicate highlights sampled at 0.10 mm and four 1.25 mm tab cores preserved. No NC export or live Pine access.
+
+2026-11-17. /root reached the C-136 review checkpoint. FreeCAD preview verifies 47 recessed features at provisional 0.20/0.40 mm depths and preserved flat-bit paths. Operator review and a same-stock finish comparison are pending. No job export or live Pine access.
+
+2026-11-17. /root reached the C-135 handoff checkpoint. Posted and validated the V-bit and flat-bit jobs from the exact approved stronger-tab preview. No live Pine access.
+
+2026-11-16. /root reached the C-135 stronger-tab review checkpoint. The first three stage paths are unchanged. The regenerated profile uses 8 mm programmed tabs and 1.25 mm retained stock across all four sampled cores. Awaiting updated cutout approval before posting.
+
+2026-11-16. /root reached the C-134 checkpoint. Bounded recovery diagnostics are deployed along with C-133 timing improvements. Restarted both Pine processes on operator request after confirming Idle, spindle off. New frontend and loopback backend verified fresh on USB COM6. Work zero retained. Home before the flat-bit setup.
+
+2026-11-16. /root reached the C-133 checkpoint. Pine now estimates remaining motion by duration and preserves timing across automatic recovery. 130 parser/application/backend and 90 offscreen GUI tests passed. Manual relaunch after the job loads the changes. No live Pine access during the implementation.
+
+2026-11-16. /root reached the C-132 live handoff checkpoint. Visible Pine, COM6, trusted home and fresh Idle with spindle off. The approved V-bit job is loaded and its report matched. The operator owns work zero and will separately request start.
+
+2026-11-15. /root reached the C-132 handoff checkpoint. Posted the exact approved head-shaped preview as two CNC files, one per cutter. Both passed offline Pine parsing, provenance, bounds and motion checks. Physical preflight pending. No live Pine access.
+
+2026-11-08. C-131 implemented by /root. Native stack exposed repeated nested QVariant list conversions during canvas rendering. Added cached JSON projections for 3D geometry and 2D strokes, cheap count properties and precomputed 3D sort depths.71 Qt tests pass; git diff --check passes. Restarted frontend only under explicit permission; frontend25488 visible/responsive and backend/USB unchanged. Stopped flat job retained. User subsequently confirmed bit change and work zero and explicitly requested start: approved V4 flat hash matched, fresh Idle/reference/zero and preflight passed, start accepted; recovery armed. Evidence artifacts/c131 and projects/dome-riders/v4/pine-job/flat-start-evidence.json. Leave job running.
+
+2026-11-08. C-130 offline preparation implemented by /root. firmware/mks-dlc32-v2.1 contains official FluidNC4.1.1 Windows tool bundle, digest-verified no-radio ELF and offline-converted ESP32 app candidate, two pinned Makerbase CNC vendor alternatives,12 hashed local Pine configuration copies, non-installable machine draft and backup/rollback/commissioning runbook.21-file integrity verifier passes; no-radio image checksum/hash and both vendor embedded boot/app image checks pass. No serial/API access, reset, restart, erase or write performed. Installed version, actual numeric GRBL settings and full-chip backup remain uncollected because bootloader access would interrupt the job. Package is prepared, not flash-ready. Next authorized stopped window: capture settings/version and two matching full-chip reads. Current run checkpoint reached.
+
+2026-11-08. C-129 approval/start follow-up implemented. Exact V4 preview-c approved; approval.json binds report/render/job hashes. NC bytes unchanged. Operator then confirmed new blank, zero and V-bit and explicitly requested start. Pine visible, fresh Idle/trusted reference/zero verified, preflight passed. V4 V-bit running over USB COM6, spindle1000, recovery armed. Flat file prepared but not started. Evidence projects/dome-riders/v4/pine-job/start-evidence.json. Execution checkpoint reached; do not interrupt.
+
+2026-11-08. C-129 implemented by /root through review-only loading. V4: all engraving/ring V-bit, raised prop outlines widened, flat only hole/profile at0.35mm stepdown and90/25mm/min. Six native checks pass; exact region-preserving batches avoid FreeCAD document timeout. Restored V3 final0.02mm outward profile allowance after zero-allowance corner-overcut check failed. Conservative rim2.5446mm, four tabs1mm, through3.6mm. preview-c top/depth images match final native paths;81,754/853command tool files pass motion/sidecar/line checks. V4 V-bit candidate loaded into visible Pine, idle and not active. No start or motion issued. Exact machining approval/physical setup pending; execution checkpoint reached.
+
+2026-11-08. C-128 Windows USB restart follow-up implemented by /root. Recovery escalates repeated failures to an asynchronous exact-device Windows restart, spaced120seconds apart. Installed fixed-device highest-privilege task for present COM6 CH340; live non-elevated call succeeded, LastTaskResult0.50 focused tests pass. User-authorized pause saved719accepted commands from auto-continuation a1b44495; verified suffix restarts at666. Reloaded frontend/backend, homed, retained saved zero, preflight passed and resumed recovery-windows-usb job. Frontend PID18312 visible, USB COM6 cutting with automatic continuation armed. Evidence artifacts/c128-usb/windows-restart-*.json. No remaining eligible work; leave running.
+
+2026-11-08. C-128 recovery repair implemented by /root. Original failure: controller silent after19024 acknowledged commands; recovery never gave up but962 attempts repeated an open-port/M5 cycle without reset escalation. Added bounded soft then USB RTS hardware reset, BOOT released, followed by unchanged stop/status/home gates.45 recovery/continuation tests pass. Windows subsequently exposed sole controller on COM6; recovery adopted it and homed successfully. Loaded verified suffix from source18823 (conservative overlap), resumed V3 with frontend open and automatic continuation armed. Evidence artifacts/c128-usb/nov8-*.json and projects/dome-riders/v3/recovery-usb-19024. Physical cause of silence remains unproven; job is running, do not interrupt.
+
+2026-11-07. C-128 implemented by /root. USB-only operator interface/defaults and saved preference migration are active; no physical Wi-Fi fallback. USB recovery reconnects, verifies spindle stop/fresh status, homes and continues from verified retract boundaries. Fixed stale status after preparation/loading, early-bookmark restart selection, and increased silence watchdog to 10 seconds. After operator power/reconnect, backend was safely reloaded with frontend open; homed, restored saved work zero and started V3 recovery-usb-119 on COM5. Fresh Run/feed300/spindle1000 confirmed after 267 seconds; no errors, automatic continuation armed, attempts0. Evidence: artifacts/c128-usb/running.json and stability.json. Focused recovery/policy/settings/workspace suite passed54 before five additional early-bookmark cases; auto-continuation/application contracts passed77; GUI68 plus corrected dialog test separately passed. No further eligible work in authorized run; physical job remains running, do not interrupt.
+
+2026-11-07. C-127 implemented by /root. Operator explicitly authorized restart and continuation; frontend remains open. Fixed rejection of repeated complete metric/absolute/G54 declarations, cached immutable frontend job data and exact-depth cutting-layer overlays (16-entry bound), and moved recovery validation ahead of streaming. 120 distinct focused tests covered through 98 backend/adapter/Qt, 21 auto-continuation and updated 31 backend/adapter checks. Validated exact original tail from source index 3 before 102 accepted commands: earliest verified ring full-retract boundary, so ring is recut. Re-homed and restored unchanged work zero, loaded continuation, confirmed Run/feed300/spindle1000 and automatic continuation armed. Benchmarks: repeated adapter work ~250 ms CPU before vs ~1.3 ms wall after; layer scan ~450 ms CPU vs ~2.7 microseconds cached. Live running CPU varied ~8–16% total and ~560 MiB working set; RAM was not exhausted. Connection drop physical/network cause is not proven. Evidence in artifacts/c127-performance and projects/dome-riders/v3/recovery-102. No remaining eligible work in authorized run.
+
+2026-11-07. C-125 implemented by /root at Step 8 handoff. Operator approved corrected preview-c (27d81c90…); posted V-bit/flat jobs in projects/dome-riders/v3/pine-job have 79,217/1,377 commands, Z minima -0.60/-3.60 mm, exact native-motion match and offline Pine sidecar match. Maximum GRBL lines 65/67 characters. V-bit stepdown 0.25 mm verified; four 1 mm tabs retained. Posting now allows 600 seconds and strips decimal padding without rounding; 11 CAM tests pass. Approval bookkeeping is separate from still-required physical preflight. Both top and oblique 3D images must appear directly in every future machining-preview response (skill, guide and Copilot instructions updated). No live loading/start or restart; manual relaunch required for C-126 parking. No eligible work remains in this authorized run.
+
+
+2026-11-07. C-126 implemented by /root. Backend-owned normal job completion parks at configured machine homing ends after existing Idle/spindle-off checks; Z clearance before XY, work zero retained, no new homing cycle. Removed frontend work-zero return override. 48 application, 96 backend/Qt and 20 recovery tests pass in separate suites. Manual relaunch required; no running app accessed. /root resumes C-125 exact corrected-preview checkpoint.
+
+
+
+2026-11-07. C-124 implemented by /root. Future Dome Riders hole/profile plans use stock thickness +0.35 mm (Z -3.60 mm on the 3.25 mm stock). Tabs retain 1.00 mm of stock, with top Z -2.25 mm for this blank. Future V2 generator uses the same shared settings and depth renderer reads actual plan depths. Arithmetic and compilation verified; delivered V2 NC hashes unchanged. Source-only update, no live Pine interaction. Exact deeper-cut preview and material verification remain for the next job.
+
+2026-11-07. C-123 reached artwork review, Step 3 of 8. Three original Hawkeye options A/B/C in projects/dome-riders/hawkeye-options retain nose-left/tail-right orientation. Complete editable ornament and aircraft-only SVGs, layered SVGs, comparison HTML/PNG and preservation hashes delivered. All 27 SVGs parse, 18 non-airplane layer copies match approved V2 byte-for-byte, three aircraft hashes differ. Two visual review iterations improved tail visibility and reduced crossing detail. Only aircraft/local clearance changes. Selection precedes tool-aware machining review. No live Pine interaction or machining files.
+
+2026-11-07. C-122 implemented by /root, source-only. Removed redundant running banner/Pine Live card, guarded active-job Start, renamed active Run tab to Running and disabled redundant re-selection while retaining navigation back to monitoring. Colored layer controls and working Fit/zoom are in a row below the plot, effective in Review and Run. Compact stable validation uses snapshot geometry rather than per-refresh network requests. Removed duplicate success checks and normal-running recovery bookmark card, stabilized progress/timing heights and scrollbar width. 109 focused tests passed, final navigation checks 2 passed. Offscreen minimum-size layout and stable validation geometry checked with fake transport and temporary data only. Running Pine was not accessed or interrupted. Manual relaunch after the current job activates the fixes.
+
+2026-11-07. C-119 reached the operator-requested preparation/loading checkpoint. Final V2 files and native-path top/depth previews are in projects/dome-riders/v2. Air A/B tests completed at least 30.915 mm above work zero with spindle off, saved zero unchanged. V-bit review file loaded in Pine with exact matched sidecar hash; fresh Idle/spindle0 and preflight fit verified. Whole airplane assigned only to V-bit. Nine final geometry checks pass, two files grouped by cutter with four tabs retained. Cutting job not started. Scoring/finishing material validation and exact machining approval remain for subsequent operator review. C-120 manual-zero navigation fix needs manual relaunch, full Qt suite 66 passed. C-121 review candidate exporter tests 10 passed.
+
+FreeCAD CAM run C-117–C-118 is signed off. The operator approved the Dome Riders preview, feeds and 0.5 mm V-bit approach. Live GRBL readback confirms `M3 S1000` requests full PWM. Four FreeCAD GRBL stages are posted in `artifacts/dome-riders/pine-job` and verified in Pine offline. Physical setup and job start remain operator actions.
 
 User-requested Codex takeover: C-088 is signed off. Luna generated the offline review-only five-rung fine-residual fidelity/runtime ladder; independent review verified all five NC/preview hashes against the report, zero added omission on the full-fidelity rung, and monotonically increasing omitted artwork across coarser rungs. Run F (C-018 to C-020) reached its checkpoint after C-020; all three tasks are implemented pending planning review. Keep all artifacts offline/review-only and preserve unknown machining facts as release blockers. C-110 through C-112 are signed off.
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 245">
+<rect width="1200" height="245" fill="#fff"/>
+<text x="30" y="29" font-family="Arial" font-size="21" font-weight="bold">Proposed rim section · dimensions only</text>
+<path d="M70 90 H445 L461 126 H669 L685 90 H835 V205 H70 Z" fill="#e8c995" stroke="#765b38" stroke-width="2"/>
+<path d="M461 126 H669" stroke="#171717" stroke-width="4"/>
+<path d="M845 80 V213" stroke="#ad4b39" stroke-width="3" stroke-dasharray="6 4"/>
+<g font-family="Arial" font-size="17" fill="#28312b">
+<text x="88" y="68">Raised lettering field</text>
+<text x="473" y="68">2.4 mm groove</text>
+<text x="699" y="68">1.5 mm rim</text>
+<text x="900" y="104">Stock top Z0</text>
+<text x="900" y="134">Groove Z −0.60 mm</text>
+<text x="900" y="187">Stock 3.25 mm thick</text>
+<text x="900" y="215">Cutout Z −3.60 mm</text>
+<text x="70" y="236">Radial positions from the centre</text>
+<text x="433" y="155">46.1</text><text x="660" y="155">48.5</text><text x="808" y="155">50 mm</text>
+</g></svg>

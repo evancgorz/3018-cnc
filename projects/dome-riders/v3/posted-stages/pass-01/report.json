@@ -1,0 +1,59 @@
+{
+  "programSha256": "c4d338d27ac4f81f05d0d978138cc2260f2e07ba7e441cb42565ccef0804d9ba",
+  "releaseStatus": "Approved design. Complete Pine physical preflight.",
+  "pending_review": [],
+  "bundle": "Continuous external ring, retained full-height rim",
+  "preview_report_sha256": "d87f27a79dc33800f7670ef33da0e7edde2b57085d3851a02a6ee5a1e539757e",
+  "tool": {
+    "type": "V-bit"
+  },
+  "workOrigin": "Lower-left corner of operator-confirmed clear area; Z zero at stock top",
+  "freecad_version": [
+    "1",
+    "1",
+    "4",
+    "20260928 (Git shallow)",
+    "Unknown",
+    "2026/09/28 13:46:34",
+    "(HEAD detached at 4fd3bf320)",
+    "4fd3bf320d9566a27e60069fc8387448aaa3a094"
+  ],
+  "motion": {
+    "commands": 135,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -0.6
+      },
+      "max": {
+        "x": 101.49998308701967,
+        "y": 101.50998299244296,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 1798.2906317028205,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 8918.999605377767,
+    "feed_distance_mm": 8926.120402665802,
+    "plunge_distance_mm": 7.1,
+    "rapid_distance_mm": 135.69564243913126,
+    "rapid_xy_distance_mm": 125.49564243913126,
+    "rapid_z_distance_mm": 10.2,
+    "rapid_segments": 8,
+    "retract_count": 2,
+    "nonzero_cut_segments": 2343,
+    "median_cut_segment_mm": 4.055494719346724,
+    "p95_cut_segment_mm": 4.170881310829379,
+    "cut_segments_at_most_0_1mm": 3,
+    "cut_segments_at_most_0_1mm_percent": 0.12804097311139565,
+    "cut_segments_at_most_0_25mm": 27,
+    "cut_segments_at_most_0_25mm_percent": 1.1523687580025608,
+    "cut_junctions": 2340,
+    "cut_junctions_at_least_90_degrees": 27,
+    "cut_junctions_at_least_90_degrees_percent": 1.1538461538461537,
+    "cut_junctions_at_least_135_degrees": 0,
+    "cut_junctions_at_least_135_degrees_percent": 0.0,
+    "retracts_per_1000_commands": 14.814814814814815
+  }
+}

@@ -1,5 +1,9 @@
 # Agent instructions
 
+- Physical controller operation uses USB serial. Wi-Fi connection/setup has
+  been retired from Pine's operator interface; do not use Wi-Fi bootstrap or
+  network discovery for normal machine work. Keep the digital twin on loopback.
+
 - Favor a straightforward operator experience. Avoid redundant confirmations,
   arbitrary expiry, and blocks that do not address a concrete failure. When an
   operation is blocked, explain the actual reason and the action that resolves it.
@@ -8,6 +12,12 @@
 
 - If any TTC 3018 application instance is running, treat it as user-owned and do not terminate, restart, activate, focus, resize, capture, or interact with it unless the user gives explicit permission in the current request. Explicit permission authorizes only the stated observation or interaction scope; do not terminate or restart the instance unless the user separately authorizes that action.
 - Make source and test changes without disturbing a running instance. Do not relaunch the app after changes; tell the user that a manual relaunch is required to load them.
+- Before interacting with live Pine through the frontend, CLI, or backend API,
+  ensure the Pine frontend is open and connected to the same backend so the
+  operator can intervene. Keep it open throughout live work, including motion
+  and monitoring. If it is closed, open it when authorized or ask the operator
+  to open it before proceeding. Use plain language in operator prompts, such
+  as “Is work zero correct?”
 - For requests that turn an idea, image, or drawing into a CNC design or job, follow `.github/skills/design-to-cnc/SKILL.md`. Keep design iteration, tool-aware preview, explicit design approval, and CAM/job generation in the agent workflow; use Pine for machine/workpiece setup, job review and preflight, and guarded machine operation.
 
 ## Coordination
@@ -21,7 +31,7 @@
 
 ## CNC job preparation
 
-- Start with the executable design-to-job command and backend CLI quickstart in
-  [the CNC workflow](docs/AGENT_CNC_JOB_WORKFLOW.md). The working design specs
-  are in [examples/agent-cam](examples/agent-cam/).
+- Start new jobs with [FreeCAD CAM](docs/FREECAD_CAM.md). Use the
+  [CNC workflow](docs/AGENT_CNC_JOB_WORKFLOW.md) for review, backend CLI
+  discovery, and historical replay.
 - For agent-generated or optimized CNC jobs, use the reusable prompt templates and artifact checklist in [`docs/AGENT_CNC_JOB_WORKFLOW.md`](docs/AGENT_CNC_JOB_WORKFLOW.md). Keep generation offline and candidates review-only unless the current request explicitly authorizes the specific physical operation.

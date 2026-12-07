@@ -1,0 +1,62 @@
+{
+  "programSha256": "dc270bfaa36ac04b2af1b1a70e3a62f8bab57b5d80911043513b572b50f97ebe",
+  "releaseStatus": "Review candidate. Machining approval pending.",
+  "pending_review": [
+    "V2 scoring and wall finishing require scrap validation",
+    "Approve exact cutter-sweep preview before cutting"
+  ],
+  "bundle": "Hanger hole",
+  "preview_report_sha256": "869793f2c1a167ebff7af91b4a551cdea107045e15b9deced2a144bed85ea20f",
+  "tool": {
+    "type": "Flat endmill"
+  },
+  "workOrigin": "Lower-left corner of operator-confirmed clear area; Z zero at stock top",
+  "freecad_version": [
+    "1",
+    "1",
+    "4",
+    "20260928 (Git shallow)",
+    "Unknown",
+    "2026/09/28 13:46:34",
+    "(HEAD detached at 4fd3bf320)",
+    "4fd3bf320d9566a27e60069fc8387448aaa3a094"
+  ],
+  "motion": {
+    "commands": 31,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -3.35
+      },
+      "max": {
+        "x": 53.64219211033805,
+        "y": 107.1521919851914,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 19.9380829510456,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 12.945541808973474,
+    "feed_distance_mm": 19.29554180897347,
+    "plunge_distance_mm": 6.35,
+    "rapid_distance_mm": 128.97988804222916,
+    "rapid_xy_distance_mm": 119.62988804222915,
+    "rapid_z_distance_mm": 9.35,
+    "rapid_segments": 7,
+    "retract_count": 1,
+    "nonzero_cut_segments": 390,
+    "median_cut_segment_mm": 0.0340676813532058,
+    "p95_cut_segment_mm": 0.03595909914107767,
+    "cut_segments_at_most_0_1mm": 390,
+    "cut_segments_at_most_0_1mm_percent": 100.0,
+    "cut_segments_at_most_0_25mm": 390,
+    "cut_segments_at_most_0_25mm_percent": 100.0,
+    "cut_junctions": 385,
+    "cut_junctions_at_least_90_degrees": 0,
+    "cut_junctions_at_least_90_degrees_percent": 0.0,
+    "cut_junctions_at_least_135_degrees": 0,
+    "cut_junctions_at_least_135_degrees_percent": 0.0,
+    "retracts_per_1000_commands": 32.25806451612903
+  }
+}

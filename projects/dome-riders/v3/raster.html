@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><pre id="art"></pre><pre id="plane"></pre>
+<script>async function render(){
+const canvas=document.createElement('canvas');canvas.width=canvas.height=1200;
+const ctx=canvas.getContext('2d');
+for(const [id,src,inset,size] of [['art','v3.svg',0,1200],['plane','layers/04-aircraft-refined.svg',100,1000]]){
+const image=new Image();image.src=src;await image.decode();ctx.clearRect(0,0,1200,1200);
+ctx.drawImage(image,inset,inset,size,size);document.getElementById(id).textContent=canvas.toDataURL('image/png');}
+}render().catch(error=>document.body.dataset.error=String(error));</script>

@@ -1,0 +1,16 @@
+{
+  "prepared_on": "2026-11-08",
+  "scope": "offline preparation only",
+  "manifest_sha256": "93e3a829e2ff54f52758bc6bfccaff655adea6999be5ba13b71a45ef71e72ce8",
+  "files_verified": 21,
+  "official_release_digest_verified": true,
+  "noradio_offline_image_check": "valid checksum/hash",
+  "vendor_embedded_image_checks": "both bootloader/application checks passed",
+  "local_pine_config_files": 12,
+  "serial_access_performed": false,
+  "firmware_flashed": false,
+  "full_chip_backup_complete": false,
+  "controller_settings_capture_complete": false,
+  "flash_ready": false,
+  "next_action": "Authorized stopped maintenance window: installed version/settings capture, exact chip/flash/security identification and two matching full-chip backups before selecting/installing image"
+}

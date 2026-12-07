@@ -1,0 +1,105 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="120mm" height="120mm" viewBox="0 0 1200 1200"><g transform="translate(100 100)"><title>Layer 1: rim and lettering</title>
+  <defs>
+    <path id="top-text" d="M 143,500 A 357,357 0 0 1 857,500" />
+    <path id="bottom-text" d="M 82,500 A 418,418 0 0 0 918,500" />
+  </defs>
+  <rect width="1000" height="1000" fill="#fff" />
+
+  <g id="outer-rim" fill="#171717">
+    <circle cx="500" cy="500" r="495" />
+    <circle cx="500" cy="500" r="461" fill="#fff" />
+  </g>
+
+  <g id="inner-rim" fill="#171717">
+    <circle cx="500" cy="500" r="329" />
+    <circle cx="500" cy="500" r="313" fill="#fff" />
+  </g>
+
+  <g id="lettering" fill="#171717" font-family="Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle">
+    <text font-size="104" letter-spacing="8">
+      <textPath href="#top-text" startOffset="50%">DOME RIDERS</textPath>
+    </text>
+    <text font-size="64" letter-spacing="5">
+      <textPath href="#bottom-text" startOffset="50%">VAW-120 Key West det</textPath>
+    </text>
+  </g>
+</g><g transform="translate(100 100)"><title>Layer 2: 17 symmetric alternating rays behind the aircraft</title>
+  <defs>
+    <clipPath id="scene">
+      <circle cx="500" cy="500" r="313" />
+    </clipPath>
+  </defs>
+  <g id="sun-rays" clip-path="url(#scene)">
+    <path fill="#171717" d="M188.5 530.7 A313 313 0 0 1 188.5 469.3 L350.7 485.3 A150 150 0 0 0 350.7 514.7 Z" />
+    <path fill="#fff" d="M188.5 469.3 A313 313 0 0 1 200.5 409.1 L356.5 456.5 A150 150 0 0 0 350.7 485.3 Z" />
+    <path fill="#171717" d="M200.5 409.1 A313 313 0 0 1 224 352.5 L367.7 429.3 A150 150 0 0 0 356.5 456.5 Z" />
+    <path fill="#fff" d="M224 352.5 A313 313 0 0 1 258 301.4 L384 404.8 A150 150 0 0 0 367.7 429.3 Z" />
+    <path fill="#171717" d="M258 301.4 A313 313 0 0 1 301.4 258 L404.8 384 A150 150 0 0 0 384 404.8 Z" />
+    <path fill="#fff" d="M301.4 258 A313 313 0 0 1 352.5 224 L429.3 367.7 A150 150 0 0 0 404.8 384 Z" />
+    <path fill="#171717" d="M352.5 224 A313 313 0 0 1 409.1 200.5 L456.5 356.5 A150 150 0 0 0 429.3 367.7 Z" />
+    <path fill="#fff" d="M409.1 200.5 A313 313 0 0 1 469.3 188.5 L485.3 350.7 A150 150 0 0 0 456.5 356.5 Z" />
+    <path fill="#171717" d="M469.3 188.5 A313 313 0 0 1 530.7 188.5 L514.7 350.7 A150 150 0 0 0 485.3 350.7 Z" />
+    <path fill="#fff" d="M530.7 188.5 A313 313 0 0 1 590.9 200.5 L543.5 356.5 A150 150 0 0 0 514.7 350.7 Z" />
+    <path fill="#171717" d="M590.9 200.5 A313 313 0 0 1 647.5 224 L570.7 367.7 A150 150 0 0 0 543.5 356.5 Z" />
+    <path fill="#fff" d="M647.5 224 A313 313 0 0 1 698.6 258 L595.2 384 A150 150 0 0 0 570.7 367.7 Z" />
+    <path fill="#171717" d="M698.6 258 A313 313 0 0 1 742 301.4 L616 404.8 A150 150 0 0 0 595.2 384 Z" />
+    <path fill="#fff" d="M742 301.4 A313 313 0 0 1 776 352.5 L632.3 429.3 A150 150 0 0 0 616 404.8 Z" />
+    <path fill="#171717" d="M776 352.5 A313 313 0 0 1 799.5 409.1 L643.5 456.5 A150 150 0 0 0 632.3 429.3 Z" />
+    <path fill="#fff" d="M799.5 409.1 A313 313 0 0 1 811.5 469.3 L649.3 485.3 A150 150 0 0 0 643.5 456.5 Z" />
+    <path fill="#171717" d="M811.5 469.3 A313 313 0 0 1 811.5 530.7 L649.3 514.7 A150 150 0 0 0 649.3 485.3 Z" />
+  </g>
+</g><g transform="translate(100 100)"><title>Layer 3: monochrome spectrum-like waves centered and tapering downward</title>
+  <defs>
+    <clipPath id="water-scene">
+      <circle cx="500" cy="500" r="313" />
+    </clipPath>
+  </defs>
+  <g id="water" clip-path="url(#water-scene)" fill="#171717">
+    <path id="wave-1" d="M280 630 C350 617 425 640 500 630 C575 620 650 643 720 630 L720 648 C650 661 575 638 500 648 C425 658 350 635 280 648 Z" />
+    <path id="wave-2" d="M330 658 C380 647 445 670 500 659 C555 648 620 671 670 659 L670 677 C620 689 555 667 500 677 C445 687 380 665 330 677 Z" />
+    <path id="wave-3" d="M370 686 C410 676 460 698 500 687 C540 676 590 699 630 687 L630 705 C590 717 540 695 500 705 C460 715 410 693 370 705 Z" />
+    <path id="wave-4" d="M410 714 C440 705 470 726 500 715 C530 704 560 727 590 715 L590 733 C560 745 530 722 500 733 C470 744 440 722 410 733 Z" />
+    <path id="wave-5" d="M440 742 C460 734 480 753 500 743 C520 733 540 753 560 743 L560 761 C540 770 520 751 500 761 C480 771 460 752 440 761 Z" />
+  </g>
+</g><g transform="translate(100 100)"><title>Original Hawkeye concept B — nose left, tail right</title><defs><clipPath id="aircraft-scene"><circle cx="500" cy="500" r="313" /></clipPath><g id="original-aircraft-forms"><path d="M286 397 L306 389 L526 474 L713 587 L700 617 L491 541 L280 422 Z" id="high-wing" /><path d="M640 449 L653 444 L792 482 Q802 487 798 496 L789 503 L646 468 Z" id="horizontal-tail" /><path d="M652 460 L656 424 Q661 418 670 422 L674 464 Z" id="tail-fin-1" /><path d="M686 469 L690 424 Q695 418 704 422 L708 473 Z" id="tail-fin-2" /><path d="M721 479 L725 427 Q730 421 739 425 L743 483 Z" id="tail-fin-3" /><path d="M755 488 L759 428 Q764 422 773 426 L777 492 Z" id="tail-fin-4" /><path d="M220 562 Q225 548 250 546 L269 526 Q277 518 291 521 L328 526 L639 462 Q666 456 690 462 L782 477 Q794 482 781 491 L673 500 L390 579 Q302 605 239 602 Q215 599 212 584 Q211 572 220 562 Z" id="fuselage" /><path d="M351 487 Q345 480 353 473 L374 458 Q386 451 404 455 L439 463 L420 479 L377 492 Q359 496 351 487 Z" id="far-engine" /><path d="M532 564 Q527 555 538 548 L566 532 Q579 526 597 534 L630 552 L611 566 L557 578 Q541 579 532 564 Z" id="near-engine" /><g transform="translate(350 485) rotate(-23) scale(.68 1)"><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(0)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(45)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(90)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(135)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(180)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(225)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(270)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(315)" /><circle cx="0" cy="0" r="7" /></g><g transform="translate(534 563) rotate(-23) scale(.68 1)"><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(0)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(45)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(90)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(135)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(180)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(225)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(270)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(315)" /><circle cx="0" cy="0" r="7" /></g><ellipse id="radar-dome" cx="514" cy="395" rx="120" ry="24" transform="rotate(-3 514 395)" /><path d="M503 406 L524 405 L541 480 L520 485 Z" id="radar-support" /></g></defs><g id="aircraft" clip-path="url(#aircraft-scene)"><use href="#original-aircraft-forms" fill="#fff" stroke="#fff" stroke-width="16" stroke-linejoin="round" /><use href="#original-aircraft-forms" fill="#171717" /><path d="M351 487 Q345 480 353 473 L374 458 Q386 451 404 455 L439 463 L420 479 L377 492 Q359 496 351 487 Z" fill="#171717" stroke="#fff" stroke-width="8" paint-order="stroke fill" stroke-linejoin="round" /><path d="M532 564 Q527 555 538 548 L566 532 Q579 526 597 534 L630 552 L611 566 L557 578 Q541 579 532 564 Z" fill="#171717" stroke="#fff" stroke-width="8" paint-order="stroke fill" stroke-linejoin="round" /><g fill="#171717" stroke="#fff" stroke-width="4" paint-order="stroke fill" stroke-linejoin="round"><g transform="translate(350 485) rotate(-23) scale(.68 1)"><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(0)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(45)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(90)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(135)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(180)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(225)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(270)" /><path d="M-3 -4 L-7 -23 Q-7 -29 0 -29 L7 -26 L4 -4 Z" transform="rotate(315)" /><circle cx="0" cy="0" r="7" /></g><g transform="translate(534 563) rotate(-23) scale(.68 1)"><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(0)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(45)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(90)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(135)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(180)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(225)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(270)" /><path d="M-3 -4 L-8 -28 Q-8 -34 0 -34 L8 -31 L4 -4 Z" transform="rotate(315)" /><circle cx="0" cy="0" r="7" /></g></g><path d="M265 545 L279 530 L291 532 L287 546 Z" fill="#fff" /><path d="M296 545 L302 533 L318 535 L315 542 Z" fill="#fff" /></g></g><g transform="translate(100 100)"><title>Layer 5: patch-scale palm and island</title>
+  <defs>
+    <clipPath id="palm-outer-edge">
+      <circle cx="500" cy="500" r="495" />
+    </clipPath>
+  </defs>
+  <g id="palm" clip-path="url(#palm-outer-edge)">
+    <g transform="translate(-22 -60) translate(7.25 7.25) scale(1.565)" fill="#171717">
+      <path id="trunk" d="M75 310 Q77 330 81 349 C85 370 90 393 95 414 L105 416 C99 391 94 369 90 348 Q86 327 84 309 Z" />
+      <path id="frond-upper-left" d="M79 313 C71 299 63 286 56 281 Q53 279 56 288 C61 300 68 309 76 317 Z" />
+      <path id="frond-upper-right" d="M77 313 C79 296 85 285 92 281 Q97 278 94 286 C90 298 85 308 83 318 Z" />
+      <path id="frond-left" d="M79 309 C64 298 50 299 40 310 Q37 315 42 315 C53 309 64 310 76 319 Z" />
+      <path id="frond-lower-left" d="M79 311 C62 312 49 324 42 340 Q40 346 45 343 C54 336 63 325 80 320 Z" />
+      <path id="frond-drooping-left" d="M79 312 C66 322 59 339 57 354 Q57 361 61 357 C65 344 72 330 83 319 Z" />
+      <path id="frond-right" d="M79 309 C91 298 103 298 112 306 Q116 311 110 311 C99 307 91 312 83 319 Z" />
+      <path id="frond-lower-right" d="M80 312 C95 313 105 326 110 340 Q112 346 107 343 C100 333 90 324 79 320 Z" />
+      <path id="frond-drooping-right" d="M80 314 C91 321 98 336 100 350 Q100 357 96 352 C89 340 83 328 77 320 Z" />
+      <path id="island" d="M59 414 Q72 408 87 411 Q96 405 106 409 Q117 408 127 416 L130 425 Q99 428 61 427 Z" />
+    </g>
+  </g>
+</g><g transform="translate(100 100)"><title>Layer 6: patch-scale sailboat</title>
+  <defs>
+    <clipPath id="boat-outer-edge">
+      <circle cx="500" cy="500" r="495" />
+    </clipPath>
+  </defs>
+  <g id="sailboat" clip-path="url(#boat-outer-edge)">
+    <g transform="translate(34 -40) translate(7.25 7.25) scale(1.565)" fill="#171717">
+      <path id="mast" d="M545 305 L554 305 L552 316 L547 316 Z" />
+      <path id="main-sail" d="M548 310 L552 310 L550 338 L543 358 L524 358 Z" />
+      <path id="small-sail" d="M550 310 L553 315 L566 358 L553 358 L550 338 Z" />
+      <path id="hull" d="M518 362 Q544 367 572 362 Q568 371 557 375 Q540 378 529 374 Q521 371 518 362 Z" />
+    </g>
+  </g>
+</g><g><title>Layer 7: hanging tab with 4 mm hole</title>
+  <g id="hanging-tab">
+    <path id="tab-fill" d="M509 124 C535 121 544 108 544 92 L544 66 C544 35 566 20 600 20 C634 20 656 35 656 66 L656 92 C656 108 665 121 691 124 Z" fill="#fff" />
+    <path id="tab-edge" d="M509 124 C535 121 544 108 544 92 L544 66 C544 35 566 20 600 20 C634 20 656 35 656 66 L656 92 C656 108 665 121 691 124" fill="none" stroke="#171717" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+    <circle id="hanging-hole" cx="600" cy="65" r="20" fill="#171717" />
+  </g>
+</g></svg>

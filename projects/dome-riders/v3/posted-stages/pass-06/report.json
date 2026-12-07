@@ -1,0 +1,59 @@
+{
+  "programSha256": "b46689ce3814283c647de845c448c3641e042b5cb32bc8ab88ba6d4ba86544f3",
+  "releaseStatus": "Approved design. Complete Pine physical preflight.",
+  "pending_review": [],
+  "bundle": "Bulk finishing inside protected boundaries",
+  "preview_report_sha256": "d87f27a79dc33800f7670ef33da0e7edde2b57085d3851a02a6ee5a1e539757e",
+  "tool": {
+    "type": "Flat endmill"
+  },
+  "workOrigin": "Lower-left corner of operator-confirmed clear area; Z zero at stock top",
+  "freecad_version": [
+    "1",
+    "1",
+    "4",
+    "20260928 (Git shallow)",
+    "Unknown",
+    "2026/09/28 13:46:34",
+    "(HEAD detached at 4fd3bf320)",
+    "4fd3bf320d9566a27e60069fc8387448aaa3a094"
+  ],
+  "motion": {
+    "commands": 391,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -0.6
+      },
+      "max": {
+        "x": 75.697778,
+        "y": 84.16303717508892,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 131.90074254139535,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 150.25774658382394,
+    "feed_distance_mm": 200.65774658382398,
+    "plunge_distance_mm": 50.40000000000001,
+    "rapid_distance_mm": 229.8821953932762,
+    "rapid_xy_distance_mm": 176.48219539327627,
+    "rapid_z_distance_mm": 53.40000000000001,
+    "rapid_segments": 52,
+    "retract_count": 14,
+    "nonzero_cut_segments": 1953,
+    "median_cut_segment_mm": 0.06022543973350158,
+    "p95_cut_segment_mm": 0.2057183505990768,
+    "cut_segments_at_most_0_1mm": 1341,
+    "cut_segments_at_most_0_1mm_percent": 68.66359447004608,
+    "cut_segments_at_most_0_25mm": 1916,
+    "cut_segments_at_most_0_25mm_percent": 98.10547875064005,
+    "cut_junctions": 1939,
+    "cut_junctions_at_least_90_degrees": 146,
+    "cut_junctions_at_least_90_degrees_percent": 7.529654461062403,
+    "cut_junctions_at_least_135_degrees": 5,
+    "cut_junctions_at_least_135_degrees_percent": 0.25786487880350695,
+    "retracts_per_1000_commands": 35.80562659846547
+  }
+}

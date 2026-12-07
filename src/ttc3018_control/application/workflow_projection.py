@@ -178,8 +178,12 @@ def project_workflow(observation: WorkflowObservation) -> WorkflowProjection:
     configure_state = "complete" if definition is not None and profile_valid else "required"
     configure_reason = "Machine profile is valid. Review configuration periodically." if configure_state == "complete" else "Select and validate a machine profile before connecting."
     configure_action = "Review configuration" if configure_state == "complete" else "Open Configure"
-    connect_state = "complete" if observation.connected else "required"
-    connect_reason = "Connected to the controller." if observation.connected else "Choose a controller or the loopback digital twin."
+    if observation.connected and observation.fresh_status:
+        connect_state, connect_reason = "complete", "Connected to the controller."
+    elif observation.connected:
+        connect_state, connect_reason = "working", "The connection is open. Waiting for a fresh controller reply."
+    else:
+        connect_state, connect_reason = "required", "Choose a controller or the loopback digital twin."
 
     if not observation.connected:
         safety_state, safety_reason = "blocked", "Connect before checking safety."
@@ -340,7 +344,7 @@ def project_workflow(observation: WorkflowObservation) -> WorkflowProjection:
         if index == 0:
             continuable = bool(profile_valid)
         elif index == 1:
-            continuable = observation.connected
+            continuable = observation.connected and observation.fresh_status
         elif index == 2:
             continuable = observation.reference_trusted
         elif index == 3:

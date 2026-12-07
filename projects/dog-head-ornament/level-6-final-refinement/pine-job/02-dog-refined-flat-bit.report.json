@@ -1,0 +1,64 @@
+{
+  "filename": "02-dog-refined-flat-bit.nc",
+  "programSha256": "2c2efdad638d625a1d2c38a86ea95d764633b150e6d15a6bc7f49c98016a6f93",
+  "releaseStatus": "Approved design. Complete Pine physical preflight.",
+  "pending_review": [],
+  "tool": {
+    "type": "3.175 mm flat endmill"
+  },
+  "workOrigin": "XY lower-left corner of the clear cutting area. Z0 at stock top for each tool.",
+  "stock_mm": [
+    152.4,
+    203.2,
+    3.25
+  ],
+  "required_clear_area_xy_mm": [
+    107,
+    116
+  ],
+  "operations": [
+    "4.6 mm ribbon hole",
+    "Head-shaped profile with four tabs"
+  ],
+  "preview_report_sha256": "4ec7b1c3b0e556675681791da60def11be58e9aa0a63c755fd1b2c15dd0d01d5",
+  "posting_report_sha256": "eadbe7ae7fc9601114724a33c26f9915f86b2093eb72b3d9df1499d7781863e2",
+  "preview_motion_match": true,
+  "motion": {
+    "commands": 1842,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -3.6
+      },
+      "max": {
+        "x": 105.10955398624512,
+        "y": 108.02703259638815,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 2597.561521063627,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 3789.320155104465,
+    "feed_distance_mm": 3820.9893004189275,
+    "plunge_distance_mm": 13.199998999999995,
+    "rapid_distance_mm": 178.02745452704713,
+    "rapid_xy_distance_mm": 161.82745552704714,
+    "rapid_z_distance_mm": 16.199999,
+    "rapid_segments": 12,
+    "retract_count": 2,
+    "nonzero_cut_segments": 11284,
+    "median_cut_segment_mm": 0.17592471236394505,
+    "p95_cut_segment_mm": 0.6990080665054674,
+    "cut_segments_at_most_0_1mm": 3104,
+    "cut_segments_at_most_0_1mm_percent": 27.50797589507267,
+    "cut_segments_at_most_0_25mm": 7595,
+    "cut_segments_at_most_0_25mm_percent": 67.3076923076923,
+    "cut_junctions": 11262,
+    "cut_junctions_at_least_90_degrees": 0,
+    "cut_junctions_at_least_90_degrees_percent": 0.0,
+    "cut_junctions_at_least_135_degrees": 0,
+    "cut_junctions_at_least_135_degrees_percent": 0.0,
+    "retracts_per_1000_commands": 1.0857763300760044
+  }
+}

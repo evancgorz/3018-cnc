@@ -9,14 +9,37 @@ from ttc3018_control.step_prepare_settings import StepPrepareSettings
 from ttc3018_control.grbl import Position
 
 
+def test_display_preflight_uses_snapshot_and_rechecks_changed_zero(tmp_path):
+    from types import SimpleNamespace
+    from ttc3018_control.gcode import parse_gcode
+
+    client = _FakeClient()
+    adapter = BackendApplicationAdapter(client, tmp_path)
+    adapter._program = parse_gcode("G21 G90\nG0 Z3\nG1 X10 Y10 Z1 F100\n")
+    adapter._snapshot.update(reference_trusted=True, work_offset={"x": 0, "y": 0, "z": 0})
+    adapter.session.envelope = SimpleNamespace(reference=Position(0, 0, 0), trusted=True)
+    before = list(client.calls)
+    for state in ("Idle", "Run", "Run", "Hold"):
+        adapter._snapshot["status"] = {"state": state}
+        assert adapter.preflight()[0]
+    assert client.calls == before
+    adapter._snapshot["work_offset"]["x"] = 500
+    assert not adapter.preflight()[0]
+    adapter._snapshot["reference_trusted"] = False
+    assert not adapter.preflight()[0]
+
+
 class _FakeClient:
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict[str, object]]] = []
         self.attach_count = 0
         self.fail_events = False
+        self.fail_snapshot = False
         self.saved_work_zero = None
 
     def snapshot(self):
+        if self.fail_snapshot:
+            raise BackendUnavailable("temporary snapshot outage")
         return {
             "schema_version": 1, "protocol_version": 1, "revision": 4,
             "backend": {"available": True, "session_id": "session-a"},
@@ -47,6 +70,31 @@ class _FakeClient:
     def invoke(self, action, **kwargs):
         self.calls.append((action, kwargs))
         return {"accepted": True, "message": "ok"}
+
+
+def test_progress_refresh_reuses_immutable_job_but_geometry_changes_invalidate(tmp_path):
+    client = _FakeClient()
+    snapshot = client.snapshot()
+    snapshot["program_detail"] = {"path": "large.nc", "command_count": 79217,
+        "commands": [], "segments": [], "source_sha256": "a"*64,
+        "bounds": {"minimum": {"x": 0, "y": 0, "z": -.6},
+                   "maximum": {"x": 100, "y": 100, "z": 3}}}
+    client.snapshot = lambda: snapshot
+    adapter = BackendApplicationAdapter(client, tmp_path)
+    original = adapter.program
+    snapshot["job"] = {"completed": 100, "total": 79217}
+    snapshot["program_detail"]["execution_layer"] = {"z": -.25, "strokes": [[[1, 2], [3, 4]]]}
+    adapter._refresh()
+    assert adapter.program is original
+    assert adapter.job.streamer.completed == 100
+    assert adapter.program_execution_layer["z"] == -.25
+    snapshot["program_detail"]["bounds"]["minimum"]["z"] = -.7
+    adapter._refresh()
+    assert adapter.program is not original
+    assert adapter.program.bounds.minimum.z == -.7
+    snapshot.pop("program_detail")
+    adapter._refresh()
+    assert adapter.program is None
 
 
 def test_adapter_rebuilds_from_backend_events_and_close_is_frontend_only(tmp_path: Path) -> None:
@@ -149,10 +197,10 @@ def test_adapter_preserves_partial_saved_work_zero_axes(tmp_path: Path) -> None:
 def test_adapter_reconnects_after_backend_unavailable_and_routes_configuration(tmp_path: Path) -> None:
     client = _FakeClient()
     adapter = BackendApplicationAdapter(client, tmp_path)
-    client.fail_events = True
+    client.fail_snapshot = True
     adapter.poll_backend()
     assert adapter.backend_available is False
-    client.fail_events = False
+    client.fail_snapshot = False
     adapter._retry_after = 0.0
     adapter.poll_backend()
     assert adapter.backend_available is True
@@ -161,6 +209,15 @@ def test_adapter_reconnects_after_backend_unavailable_and_routes_configuration(t
     assert adapter.save_step_prepare_settings(StepPrepareSettings()).accepted
     assert any(action == "save-homing-declarations" for action, _ in client.calls)
     assert any(action == "save-step-settings" for action, _ in client.calls)
+
+
+def test_event_poll_failure_keeps_a_healthy_snapshot_available(tmp_path: Path) -> None:
+    client = _FakeClient()
+    adapter = BackendApplicationAdapter(client, tmp_path)
+    client.fail_events = True
+    assert adapter.poll_backend() == ()
+    assert adapter.backend_available
+    assert adapter.backend_session_id == "session-a"
 
 
 def test_adapter_preserves_connection_outcome_fields(tmp_path: Path) -> None:

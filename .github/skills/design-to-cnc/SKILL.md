@@ -18,7 +18,23 @@ applies only to the exact revision shown, including its material, dimensions,
 tools, cut depths, and operation order. Any change to those inputs invalidates
 approval and requires an updated preview and approval.
 
+## CAM engine
+
+Use the offline FreeCAD CAM runner for new work. Prepare dimensioned geometry
+and an explicit operation plan, then run `pine-cam` to generate native paths
+and a cutter-sweep preview. Post through FreeCAD’s GRBL postprocessor only
+after the exact preview and complete setup are approved. Keep legacy Pine CAM
+commands for replaying existing designs. See
+[FreeCAD CAM](../../../docs/FREECAD_CAM.md).
+
 ## Workflow
+
+Label progress as Step N of 8. When the operator approves a step, continue
+immediately to the next authorized step. If the operator explicitly requests
+prepared files loaded for review before machining approval, use the validated
+FreeCAD `--review-only` exporter and retain all pending review items. Such a
+request authorizes candidate preparation and loading only. Cutting still needs
+the exact machining review and physical-operation authorization.
 
 1. **Gather requirements.** Identify the finished object's function and
    dimensions, source artwork, desired design edits, stock material and
@@ -39,7 +55,10 @@ approval and requires an updated preview and approval.
 3. **Prepare the design.** Trace or construct clean, closed, dimensioned
    geometry. Preserve the user's explicit visual requirements. Resolve overlaps,
    tiny islands, narrow gaps, and unsupported features against the actual tool
-   geometry. Show an editable design draft first; iterate with the user until
+   geometry. Check the uncut wood as well as the cut features. On parts that
+   will be sanded or finished, prefer recessed marks for fine detail that
+   would otherwise rely on narrow raised ridges, tips, or isolated islands.
+   Show an editable design draft first; iterate with the user until
    the artwork and layout are right.
 
 4. **Plan machining.** Assign every feature to a specific cutter and operation.
@@ -47,15 +66,28 @@ approval and requires an updated preview and approval.
    depth; for a V-bit, account for the included angle and tip width. Check
    minimum detail, inside corners, clearances, remaining material, stock
    thickness, cut-through depth, holding tabs or other workholding, and the
-   machine's usable envelope. Use conservative passes and settings, and clearly
+   machine's usable envelope. Choose retained-web targets for the actual stock,
+   grain, cut depth, and finishing process. Respect the operator's cutter
+   assignments. When those allow a flat bit for broad recesses, use it where
+   it fits. For V-bit-only engraving, preserve broad fill that contributes to
+   the artwork. Where fine detail would otherwise stand proud, consider a
+   shallow engraved field with deeper marks cut into it. Model the levels
+   as separate surfaces and use consistent material shading to show the
+   relief. Use
+   conservative passes and settings, and clearly
    identify any value that still requires operator confirmation.
 
 5. **Show a tool-aware preview.** Before creating job files, render the actual
    proposed stock removal at the intended scale and depth using the selected
-   cutters. Include a legible top view and an oblique/depth view where useful.
+   cutters. Include a legible top view and an oblique 3D/depth view for every
+   machining preview. Display both images directly in the user-facing response,
+   rather than only in tool output, collapsed progress, or linked review files.
    Identify stock dimensions, feature depths, tool assignments, operation order,
    minimum tool-reachable detail, holding features, and any material left
-   beneath engravings. The preview must represent the toolpaths being proposed,
+   beneath engravings. Check the actual sweep for thin wood left between cuts,
+   at the outside edge, and around holes. When finish durability is uncertain,
+   propose a small coupon in the same stock with the planned sanding steps.
+   The preview must represent the toolpaths being proposed,
    not merely the source artwork. If a credible cut preview cannot be generated,
    explain the limitation and do not imply that an artwork mockup is a machining
    simulation. A geometric render is not a guarantee of surface finish, grain

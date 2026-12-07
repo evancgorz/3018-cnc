@@ -1,0 +1,65 @@
+{
+  "status": "passed",
+  "approved_preview_report_sha256": "27d81c9037b3d8d6ad9bbce3fe3ce085e851836c2d6e85d6ade5d8ad18fb253f",
+  "physical_preflight_required": true,
+  "live_machine_access": false,
+  "files": [
+    {
+      "file": "01-dome-riders-v3-vbit.nc",
+      "sha256": "a0e7f7008aebdecc6422590da06ebee3a046bf2584414fb21341424cee66dc94",
+      "commands": 79217,
+      "minimum_z_mm": -0.6,
+      "maximum_grbl_line_characters": 65,
+      "preview_motion_match": true,
+      "offline_pine_sidecar_matched": true
+    },
+    {
+      "file": "02-dome-riders-v3-flat-bit.nc",
+      "sha256": "29b824ed73a8471c6c2a1d0e60a86293dd632a68b145f78855edc7407f78a569",
+      "commands": 1377,
+      "minimum_z_mm": -3.6,
+      "maximum_grbl_line_characters": 67,
+      "preview_motion_match": true,
+      "offline_pine_sidecar_matched": true
+    }
+  ],
+  "vbit_depth_passes": [
+    {
+      "stage": "Continuous external ring, retained full-height rim",
+      "depths_mm": [
+        0.25,
+        0.5,
+        0.6
+      ],
+      "maximum_stepdown_mm": 0.25
+    },
+    {
+      "stage": "V-bit airplane at 0.60 mm",
+      "depths_mm": [
+        0.25,
+        0.5,
+        0.6
+      ],
+      "maximum_stepdown_mm": 0.25
+    },
+    {
+      "stage": "V-bit visible boundaries and fine artwork at 0.60 mm",
+      "depths_mm": [
+        0.25,
+        0.5,
+        0.6
+      ],
+      "maximum_stepdown_mm": 0.25
+    },
+    {
+      "stage": "V-bit shallow detail at 0.30 mm",
+      "depths_mm": [
+        0.25,
+        0.3
+      ],
+      "maximum_stepdown_mm": 0.25
+    }
+  ],
+  "cam_export_tests": "11 passed",
+  "workflow_images": "Top and oblique 3D/depth images required directly in every machining-preview response"
+}

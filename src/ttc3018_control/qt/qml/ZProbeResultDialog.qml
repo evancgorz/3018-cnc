@@ -12,15 +12,14 @@ Dialog {
     property real dialogWidth: 1180
     property real dialogHeight: 650
 
-    signal continueRequested(string transactionId)
+    signal removalConfirmed()
     signal dismissed(string transactionKey, string backendSessionId)
 
     modal: true
     title: "Z-probe result"
     width: Math.min(560, dialogWidth - 40)
     height: Math.min(480, dialogHeight - 32)
-    x: Math.round((dialogWidth - width) / 2)
-    y: Math.round((dialogHeight - height) / 2)
+    anchors.centerIn: parent
     standardButtons: Dialog.NoButton
     closePolicy: Popup.CloseOnEscape
     background: Rectangle {
@@ -46,10 +45,10 @@ Dialog {
 
         Label {
             Layout.fillWidth: true
-            text: dialog.completionSnapshot.state === "complete" ? "Work surface set to Z0"
+            text: dialog.completionSnapshot.state === "complete" ? "Work Z zero saved"
                 : dialog.completionSnapshot.state === "lowering" ? "Moving to the work surface"
                 : dialog.completionSnapshot.state === "failed" ? "Z-probe continuation failed"
-                : "Probe measurement confirmed"
+                : "Work Z zero saved"
             color: dialog.completionSnapshot.state === "failed" ? dialog.appPalette.danger : dialog.appPalette.text
             font.pixelSize: 18
             font.weight: Font.DemiBold
@@ -58,7 +57,7 @@ Dialog {
         Label {
             visible: dialog.completionSnapshot.state === "waiting-removal"
             Layout.fillWidth: true
-            text: "Remove the touch puck and probe clip from the workpiece, then continue. Pine will move Z to work Z0; the spindle stays off and X/Y stay unchanged."
+            text: "Remove the touch plate and clip, then confirm removal. The bit stays raised and your XY zero stays the same."
             color: dialog.appPalette.warning
             wrapMode: Text.Wrap
         }
@@ -74,7 +73,7 @@ Dialog {
         Label {
             visible: dialog.completionSnapshot.state === "complete"
             Layout.fillWidth: true
-            text: "The backend confirmed work Z0. The spindle stayed off and X/Y were unchanged."
+            text: "The touch plate is cleared. You can prepare the next cut."
             color: dialog.appPalette.success
             wrapMode: Text.Wrap
         }
@@ -82,7 +81,9 @@ Dialog {
         Label {
             visible: dialog.completionSnapshot.state === "failed"
             Layout.fillWidth: true
-            text: "Review the reported error and current machine state before taking another action."
+            text: dialog.completionSnapshot.plate_removal_required
+                ? "Remove the plate and clip, confirm removal, then probe work Z again."
+                : "Review the reported error and machine state before probing again."
             color: dialog.appPalette.danger
             wrapMode: Text.Wrap
         }
@@ -135,11 +136,12 @@ Dialog {
             }
             Button {
                 visible: dialog.completionSnapshot.state === "waiting-removal"
-                text: "Continue to work Z0"
+                    || (dialog.completionSnapshot.state === "failed" && Boolean(dialog.completionSnapshot.plate_removal_required))
+                text: "Plate and clip removed"
                 padding: 12
-                onClicked: dialog.continueRequested(String(dialog.completionSnapshot.transaction_id || ""))
+                onClicked: dialog.removalConfirmed()
                 contentItem: Text {
-                    text: "Continue to work Z0"
+                    text: "Plate and clip removed"
                     color: "white"
                     font.pixelSize: 13
                     font.weight: Font.DemiBold

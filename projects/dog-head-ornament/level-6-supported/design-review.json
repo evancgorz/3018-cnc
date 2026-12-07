@@ -1,0 +1,18 @@
+{
+  "trials": [
+    {
+      "support_radius_mm": 0.72,
+      "full_height_cores": 13,
+      "lowered_highlight_area_mm2": 84.43,
+      "changed_dark_shape_mm2": 2.751,
+      "dark_shape_preserved_percent": 99.929
+    },
+    {
+      "support_radius_mm": 0.92,
+      "full_height_cores": 11,
+      "lowered_highlight_area_mm2": 133.05,
+      "changed_dark_shape_mm2": 2.751,
+      "dark_shape_preserved_percent": 99.929
+    }
+  ]
+}

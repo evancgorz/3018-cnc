@@ -4,7 +4,59 @@ Use this guide for agent-assisted CAM, G-code generation, review, and offline
 optimization in this repository. Keep preparation reproducible and reviewable;
 the existing application/backend remains the only machine-control path.
 
+Physical operation is USB serial only. Saved Wi-Fi preferences migrate to USB;
+there is no automatic Wi-Fi fallback or USB-to-Wi-Fi handoff. Select the saved
+COM port or the sole discovered USB device. Multiple unfamiliar ports require
+operator selection. USB recovery keeps retrying, verifies spindle stop and a
+fresh Idle report, homes through the normal guards, and continues only under an
+armed job policy. Large continuation preparation/loading waits for new status
+before return/start; stale status never permanently disables recovery by itself.
+
+After normal job completion, Pine's backend waits for the controller to finish,
+confirms Idle and spindle off, then parks at the configured machine homing ends.
+The position planner raises Z to clearance/home height before X/Y travel. This
+does not run a new homing cycle or change work zero. A failed or aborted job does
+not trigger parking; unavailable machine reference or motion readiness is reported
+instead of sending an unverified move. This behavior applies to each completed
+tool job, including jobs started through the backend. Source changes require a
+manual application/backend relaunch; never restart a user-owned running instance
+to activate them without authorization.
+
 ## Run the workflow
+
+Every machining-preview response must display both the top view and the oblique
+3D/depth render directly to the operator. Do not leave the depth image only in
+tool results, collapsed progress messages or a linked review page. Derive both
+views from the actual cutter paths and label any exaggerated vertical scale.
+
+[FreeCAD CAM](FREECAD_CAM.md) is the default for new work.
+
+1. Convert the source artwork or CAD into dimensioned geometry. Write a CAM
+   plan with stock dimensions, work zero, cutter geometry, depths, feeds and
+   operation order. See [Dome Riders](../projects/dome-riders/README.md) for a
+   layered SVG example with a reproducible plan builder.
+2. Generate the offline review bundle with `pine-cam`. Use the Python from the
+   FreeCAD portable distribution as the worker.
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m ttc3018_control.cam.freecad plan.json artifacts\freecad-review --freecad-python 'C:\Tools\FreeCAD\bin\python.exe'
+   ```
+
+3. Review the cutter sweep and the report alongside the stock, clamp and tool
+   setup. After approval, use the [FreeCAD posting command](FREECAD_CAM.md)
+   with the approved report hash, then load the posted stages in Pine.
+
+When the operator places XY work zero at the corner of the clear cutting
+area, place the cutter footprint against that origin and report the width
+and height the job requires. Ask the operator to confirm the footprint fits
+the usable stock and clears the clamps. Keep Pine's travel preflight. An
+XY-only boundary trace at homed Z with the spindle off is an optional live
+check when the operator requests it.
+
+### Legacy Pine CAM replay
+
+The custom CAM entry points are deprecated for new work. Use the commands
+below to reproduce existing Pine CAM specs and historical bundles.
 
 1. Turn the concept into a design spec. Copy the closest example and keep the
    design intent in `concept`. The CAM engine uses `settings` and any source
@@ -23,8 +75,8 @@ the existing application/backend remains the only machine-control path.
    Set spindle RPM to explicit `null` for a candidate without spindle startup.
    Use the optional `notes` field for material, clamp layout, and the source of
    measurements.
-2. Build into a new directory from the repo root. The installed equivalent is
-   `pine-cam`.
+2. Build into a new directory from the repo root. The compatibility command is
+   `python -m ttc3018_control.agent_cam`.
 
    ```powershell
    .\.venv\Scripts\python.exe -m ttc3018_control.agent_cam examples\agent-cam\plaque.json artifacts\pine-plaque-review
@@ -43,6 +95,20 @@ For variable-depth carving, tabs, through cuts, or multi-tool projects, use the
 underlying CAM tools and the review checklist below.
 
 ## Backend API and CLI
+
+Automatic continuation permits repeated complete `G21 G17 G90 G94 G54`
+declarations between grouped FreeCAD stages because they reassert the same
+setup; it still rejects coordinate-system changes, incremental moves and other
+side effects. Recovery validates a conservative full-retract restart boundary
+before the uncertain controller queue. A long continuous operation may therefore
+restart from its beginning rather than its last acknowledged command. Replay
+validation runs before streaming, so a large file does not delay controller
+polling after motion begins.
+
+The frontend retains immutable job data across status refreshes. The backend
+caches the cutting-layer display by job identity and exact Z depth, with a
+bounded cache; changing a job invalidates it. These are display optimizations
+and do not simplify or change the cutting paths.
 
 The GUI and CLI share an authenticated, versioned JSON API over loopback HTTP.
 The GUI and standalone `pine-backend` keep their current launch default: their
@@ -292,3 +358,7 @@ same bundle pattern used by
 [`C-058 controller-efficient candidate`](../artifacts/ornaments/hawkeye/two-bit/c043-runtime/c058-controller-efficient/README.md):
 keep a reproducible preparation script, exact review file, geometry report,
 verification evidence, and clear review-only status together.
+
+USB silence recovery escalates on the same open connection: request M5, wait for acknowledgement, try a realtime reset, then pulse the USB controller reset line with BOOT released if supported. Each step has a bounded wait; unsuccessful recovery reconnects indefinitely. A COM port opening alone never proves controller readiness. Fresh post-stop Idle/zero-spindle status and guarded homing remain required. The backend `recover-controller` action starts this sequence when no job is active.
+
+Windows USB recovery additionally restarts the exact USB serial device after repeated reconnect/reset failures. Work runs asynchronously; OS restart is spaced at least120seconds apart and never restarts a hub, root controller or all matching devices. The original COM port is resolved to a unique present USB device; reconnect rediscovers the controller afterward. On non-elevated Pine, run `scripts/install-usb-recovery.ps1 -Port COM6` once as administrator (substitute the actual CNC port). This registers a highest-privilege task whose only action is `pnputil /restart-device` for that fixed device instance. No general elevated command runner is installed. Changing USB sockets may require setting up the new device instance. Without permission/setup, normal recovery keeps retrying and reports the reason in `watchdog_recovery.windows_usb_restart`. To remove authorization, unregister the corresponding `Pine-USB-Recovery-*` task.

@@ -85,6 +85,14 @@ def test_guided_projection_has_seven_ordered_steps_and_earliest_safe_selection()
     assert not projection.steps[2].selectable
 
 
+def test_open_transport_waits_for_controller_status_before_connect_completes():
+    waiting = project_workflow(_obs(connected=True, fresh_status=False))
+    assert waiting.steps[1].state == "working"
+    assert not waiting.steps[1].continuable
+    ready = project_workflow(_obs(connected=True, fresh_status=True, controller_state="Idle"))
+    assert ready.steps[1].state == "complete"
+
+
 def test_guided_projection_progression_and_review_acknowledgement():
     projection = project_workflow(_obs(
         connected=True, controller_state="Idle", fresh_status=True,

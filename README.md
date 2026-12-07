@@ -353,43 +353,24 @@ only for installing or repairing the environment and desktop shortcut. The
 Python package exposes `pine-cnc` for managed environments and retains
 `ttc3018-control` as a compatibility alias.
 
-Select a detected serial port, connect, and wait for `Idle` before jogging. The
-same centered connection dialog also supports Wi-Fi TCP when USB is removed.
+Select a detected USB serial port, connect, and wait for `Idle` before jogging.
+USB is the physical operating connection; the loopback digital twin remains
+available for offline development. Wi-Fi connection/setup controls and automatic
+network fallback have been removed. Older saved Wi-Fi preferences migrate to USB.
 
-## Wireless connection
+## USB connection and recovery
 
-The detected controller configuration uses access-point mode with:
+Use the saved COM port or select the controller from the USB port list. If the
+saved port has changed, Pine can adopt the sole discovered USB device. It does
+not guess between multiple unfamiliar devices. No separate “USB job mode” switch
+is required.
 
-- Wi-Fi network: `MKS_DLC`
-- Controller address: `192.168.4.1`
-- Raw GRBL TCP port: `23`
-- Browser interface: `http://192.168.4.1/`
-
-To use the desktop application wirelessly, join the controller's Wi-Fi network
-in Windows, select **Wi-Fi TCP**, keep `192.168.4.1` and port `23`, then connect.
-USB and Wi-Fi are alternative transports for the same GRBL protocol and safety
-model. Do not connect two control applications at once.
-
-The preferred permanent setup is station mode, where the controller joins a
-trusted 2.4 GHz home network. Connect through USB, wait for `Idle`, select
-**Wi-Fi Setup**, and enter the network details. The password remains in
-memory only long enough to configure the controller and is redacted from both
-transmitted-command and echoed-response logs. After the controller restarts,
-the application reads its new address from the DLC32 connection/startup messages,
-places it in the Wi-Fi host field, and saves it for subsequent launches. A
-successful Wi-Fi connection also becomes the preferred startup transport.
-When connecting over Wi-Fi, the application tries the saved/configured address
-first so a known controller is not delayed by subnet discovery. If that direct
-probe fails because the address is missing or DHCP changed it, **Connect** scans
-the PC's local `/24` network for a port-23 GRBL startup banner or status response,
-saves the verified address, and connects without requiring USB.
-USB is still required once to place a controller into station mode and provide
-credentials for a reachable 2.4 GHz network.
-
-Do not expose its GRBL TCP port to the public internet. Guest networks with
-client isolation may prevent the PC from reaching the controller. Wi-Fi loss
-invalidates the application's virtual reference; physical power removal remains
-the primary emergency stop.
+On a connection failure, recovery keeps retrying USB until canceled, verifies
+spindle stop and a fresh Idle report, then homes through the normal guards.
+An armed continuation policy can restore saved work zero and replay from a
+verified conservative boundary. Accepted commands are not treated as physical
+completion. Preparing/loading a large continuation waits for fresh status before
+motion rather than disabling recovery because preparation took too long.
 
 ## Pine Live viewer (deferred)
 
@@ -420,6 +401,9 @@ opens GPIO, reset pins, USB/COM, Wi-Fi, or non-loopback endpoints. Manual
 work-zero buttons remain separate from the capability-gated automated workflow.
 
 ## Design to CNC job
+
+[FreeCAD CAM](docs/FREECAD_CAM.md) is the default for new machining plans.
+The original Pine CAM workflow below remains available for historical replay.
 
 Use the [agent CNC workflow](docs/AGENT_CNC_JOB_WORKFLOW.md) to turn a saved
 design into review-only G-code, a cutter sweep SVG, and a report. The offline
@@ -486,18 +470,6 @@ entry point is [packaging/build.ps1](packaging/build.ps1).
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
 ```
-
-
-## USB bootstrap and Wi-Fi operation
-
-The production backend now restricts USB to read-only Wi-Fi bootstrap/recovery
-and emergency stops. USB cannot run cutting, motion, homing or spindle start.
-It requests the controller IP, verifies live GRBL status on the candidate Wi-Fi
-socket, then adopts that same socket and releases USB. Failure leaves USB in
-setup-only mode. Existing controller Wi-Fi credentials must already be set;
-bootstrap does not retrieve passwords or reboot the controller. Handoff clears
-reference/work-zero trust, so home and set zero again over Wi-Fi.
-See [Wi-Fi bootstrap](docs/WIFI_BOOTSTRAP.md) for states, validation and limits.
 
 
 ## Held jogs and probe completion

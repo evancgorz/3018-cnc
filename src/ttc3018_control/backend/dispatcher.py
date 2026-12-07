@@ -89,11 +89,12 @@ class ActionDispatcher:
         "safety-input-status", "acknowledge-safety-input",
         "invalidate-reference", "jog", "move-to", "live-jog-start",
         "live-jog-stop", "live-jog-renew", "cancel-jog", "hold", "resume", "work-zero",
-        "return-reference", "return-work-zero", "probe", "probe-work-z",
+        "return-reference", "return-work-zero", "return-work-xy-at-home", "probe", "probe-work-z",
         "abort-probe", "spindle-start", "spindle-stop", "load-job",
         "load-generated-job", "review-job", "preflight", "authorize-job-start",
         "start-job", "pause-job", "resume-job", "abort-job", "save-connection",
-        "continue-to-home", "cancel-recovery", "automatic-continuation",
+        "start-job-queue", "cancel-job-queue",
+        "continue-to-home", "cancel-recovery", "automatic-continuation", "recover-controller",
         "save-profile", "save-machine-capabilities", "save-probe-capabilities",
         "save-probe-configuration", "save-homing-declarations", "save-z-plate-settings",
         "save-step-settings", "simulation", "simulation-limit",
@@ -104,7 +105,8 @@ class ActionDispatcher:
     })
 
     _KEYS = {
-        "discover-usb": set(), "connect-usb": {"port"}, "connect-wifi": {"host", "port"},
+        "start-job-queue": {"paths", "same_tool_confirmed"}, "cancel-job-queue": set(),
+        "discover-usb": set(), "connect-usb": {"port", "job_mode"}, "connect-wifi": {"host", "port"},
         "auto-connect": set(),
         "connect-simulation": set(), "configure-simulation": {"speed", "workpiece"},
         "disconnect": {"reason"}, "status": set(), "capabilities": set(),
@@ -115,7 +117,7 @@ class ActionDispatcher:
         "live-jog-start": {"axis", "direction", "allow_unreferenced", "feed", "lease_token"},
         "live-jog-stop": set(), "live-jog-renew": {"token"},
         "hold": set(), "resume": set(), "work-zero": {"axes"},
-        "return-reference": {"feed"}, "return-work-zero": {"feed"},
+        "return-reference": {"feed"}, "return-work-zero": {"feed"}, "return-work-xy-at-home": {"feed"},
         "probe": {"axis", "fast_distance", "slow_distance", "retract", "safe_retract",
                   "fast_feed", "slow_feed", "retract_feed", "wcs_slot", "offset_axis",
                   "offset_value", "purpose"},
@@ -148,14 +150,14 @@ class ActionDispatcher:
         "travel-calibration-abort": set(), "travel-calibration-accept": set(),
         "shutdown": {"safe_abort"},
         "continue-to-home": set(), "cancel-recovery": set(),
-        "automatic-continuation": {"enabled"},
+        "automatic-continuation": {"enabled"}, "recover-controller": set(),
     }
 
     _SAFETY_RECOVERY_ACTIONS = frozenset({
         "status", "capabilities", "safety-input-status", "acknowledge-safety-input",
         "hold", "pause-job", "cancel-jog", "live-jog-stop", "abort-probe", "abort-job",
         "spindle-stop", "travel-calibration-abort", "disconnect", "shutdown",
-        "cancel-recovery",
+        "cancel-recovery", "cancel-job-queue",
     })
 
     def __init__(self, runtime: BackendRuntime) -> None:
@@ -202,14 +204,17 @@ class ActionDispatcher:
                     raise ActionRejected("idempotency key was already used for a different command")
                 return dict(previous[1])
         handler = getattr(self, f"_action_{action.replace('-', '_')}")
-        if action in {"hold", "pause-job", "abort-job", "cancel-recovery", "spindle-stop",
+        if action in {"hold", "pause-job", "abort-job", "cancel-jog", "cancel-recovery", "spindle-stop",
                       "load-job", "load-generated-job", "jog", "move-to", "work-zero", "disconnect",
-                      "live-jog-start", "home", "return-reference", "return-work-zero", "probe", "probe-work-z",
+                      "live-jog-start", "home", "return-reference", "return-work-zero", "return-work-xy-at-home", "probe", "probe-work-z",
                       "invalidate-reference", "save-profile", "save-machine-capabilities", "save-probe-capabilities",
                       "save-probe-configuration", "save-homing-declarations", "save-z-plate-settings",
                       "auto-xyz-start", "connect-usb", "connect-wifi", "auto-connect", "connect-simulation",
-                      "configure-simulation", "spindle-start", "start-job", "resume-job", "resume"}:
+                      "configure-simulation", "spindle-start", "resume-job", "resume"}:
             self.runtime._automatic_continuation.disable(f"Automatic continuation canceled by {action}")
+            self.runtime._job_queue.cancel(f"Queue canceled by {action}")
+        if action == "start-job":
+            self.runtime._job_queue.cancel("Queue canceled by a separate job start")
         result = _outcome(handler(payload))
         if idempotency_key:
             self._idempotent[idempotency_key] = (fingerprint, dict(result))
@@ -234,7 +239,10 @@ class ActionDispatcher:
         raise ActionRejected("confirmation operation is unsupported")
 
     def _action_connect_usb(self, p):
-        return self.runtime.application.connect_usb(_string(p, "port"))
+        port = _string(p, "port")
+        if _boolean(p, "job_mode", default=False):
+            return self.runtime.application.connect_usb(port, job_mode=True)
+        return self.runtime.application.connect_usb(port)
 
     def _action_connect_wifi(self, p):
         host = _string(p, "host")
@@ -249,6 +257,13 @@ class ActionDispatcher:
     def _action_connect_simulation(self, p):
         return self.runtime.application.connect_simulation()
 
+    def _action_recover_controller(self, p):
+        app = self.runtime.application
+        if app.job_active:
+            return ActionOutcome(False, "Stop the active job before requesting controller recovery")
+        self.runtime._job_watchdog_recovery.start(app, "Operator requested controller recovery", auto_home=True)
+        return ActionOutcome(True, "Controller recovery started; fresh spindle-stop status is required before homing")
+
     def _action_discover_usb(self, p):
         ports = self.runtime.application.usb_ports()
         return {"ports": [{"port": str(port), "description": str(description)} for port, description in ports]}
@@ -258,6 +273,7 @@ class ActionDispatcher:
             _string(p, "speed"), _string(p, "workpiece", default="Pocket + retained island"))
 
     def _action_disconnect(self, p):
+        self.runtime._job_watchdog_recovery.cancel()
         return self.runtime.application.disconnect(str(p.get("reason", "Disconnected by operator")))
 
     def _action_status(self, p):
@@ -283,10 +299,10 @@ class ActionDispatcher:
 
     def _action_automatic_continuation(self, p):
         policy = self.runtime._automatic_continuation
-        if _boolean(p, "enabled"):
-            policy.enable(self.runtime.application)
-        else:
-            policy.disable()
+        enabled = _boolean(p, "enabled")
+        policy.set_default(enabled)
+        if enabled and self.runtime.application.job_state == "running":
+            policy.arm_started_job(self.runtime.application)
         return {"accepted": True, **policy.snapshot()}
 
     def _action_cancel_recovery(self, p):
@@ -368,6 +384,12 @@ class ActionDispatcher:
             raise ActionRejected("feed is outside the bounded range")
         return self.runtime.application.return_to_work_zero(feed)
 
+    def _action_return_work_xy_at_home(self, p):
+        feed = _number(p, "feed", default=500.0)
+        if not 0 < feed <= 1500:
+            raise ActionRejected("feed is outside the bounded range")
+        return self.runtime.application.return_to_work_xy_at_home(feed)
+
     def _action_probe(self, p):
         axis = _string(p, "axis").upper()
         if axis not in "XYZ":
@@ -434,10 +456,32 @@ class ActionDispatcher:
     def _action_start_job(self, p):
         token = _string(p, "token")
         self._pending_confirmations.pop(token, None)
-        return self.runtime.application.start_authorized_job(token)
+        # Replay validation checks the complete file. Do that before any
+        # streaming, so large jobs cannot block status polling after motion
+        # has started and trip their own controller-silence watchdog.
+        self.runtime._automatic_continuation.arm_started_job(self.runtime.application)
+        outcome = self.runtime.application.start_authorized_job(token)
+        return outcome
 
     def _action_pause_job(self, p):
         return self.runtime.application.pause_job()
+
+    def _action_start_job_queue(self, p):
+        paths = p.get("paths")
+        if (not _boolean(p, "same_tool_confirmed") or not isinstance(paths, list)
+                or not 2 <= len(paths) <= 20
+                or not all(isinstance(path, str) and path.strip() for path in paths)):
+            raise ActionRejected("Confirm the same tool and work zero for two to twenty reviewed files")
+        try:
+            self.runtime._job_queue.arm(self.runtime.application, paths)
+            self.runtime._automatic_continuation.disable("Same-tool queue owns this run")
+        except (ValueError, OSError) as exc:
+            raise ActionRejected(str(exc)) from exc
+        return ActionOutcome(True, "Same-tool queue armed")
+
+    def _action_cancel_job_queue(self, p):
+        self.runtime._job_queue.cancel()
+        return ActionOutcome(True, "Queue canceled")
 
     def _action_resume_job(self, p):
         return self.runtime.application.resume_job()

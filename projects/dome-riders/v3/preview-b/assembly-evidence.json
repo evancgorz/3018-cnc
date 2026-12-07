@@ -1,0 +1,29 @@
+{
+  "deep-vbit": {
+    "one_based_stages": [
+      1,
+      2,
+      3
+    ],
+    "native_sha256": "90ab1507111cdb1323bab369e260d5a00dd8ca49dacf13ad65975b51abef5fbe",
+    "report_sha256": "8ea2ffda3e4f4e8bc82842542a68fd2a1468a44e2a9f83b5902427c611dca49a"
+  },
+  "shallow-vbit": {
+    "one_based_stages": [
+      4
+    ],
+    "native_sha256": "a7a6f60b7d873db136fbd682061cb660e4330d35ef679d6e1495ab4b7b4c8e31",
+    "report_sha256": "dd0aeb0de1d64d3f1d8ba79ebc4a8565542e9bcb42d9b8ecf29da246b0138c33"
+  },
+  "flat-bit": {
+    "one_based_stages": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "native_sha256": "d612d9b2ba2173af520bd30353df946d2c9ce3959292ac4bdf4b6e966d1406de",
+    "report_sha256": "ad5c5ec50fbec9230b92564a4ee8258f087a9a68afc37a589421efe4e87f493c"
+  }
+}

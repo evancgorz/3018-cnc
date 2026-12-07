@@ -1,0 +1,68 @@
+{
+  "filename": "dome-riders-v2-flat-bit.nc",
+  "programSha256": "187539ea0e500605a15ccbb75873e5e581fb91e52ddf423de9939a31c4c3dccf",
+  "releaseStatus": "Review candidate. Machining approval pending.",
+  "tool": {
+    "type": "3.175 mm flat bit"
+  },
+  "pending_review": [
+    "V2 scoring and wall finishing require scrap validation",
+    "Approve exact cutter-sweep preview before cutting"
+  ],
+  "preview_report_sha256": "869793f2c1a167ebff7af91b4a551cdea107045e15b9deced2a144bed85ea20f",
+  "operations": [
+    "Flat-bit fill with 0.10 mm wall allowance",
+    "Flat-bit fill finish",
+    "Hanger hole",
+    "Tabbed profile roughing, 0.06 mm allowance",
+    "Tabbed profile finishing, 0.02 mm allowance"
+  ],
+  "motion": {
+    "commands": 1252,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -3.35
+      },
+      "max": {
+        "x": 104.87620105329086,
+        "y": 113.78961786806065,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 1819.7226932295046,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 3330.4204577131395,
+    "feed_distance_mm": 3522.2630758934943,
+    "plunge_distance_mm": 171.21124276,
+    "rapid_distance_mm": 811.2894654104483,
+    "rapid_xy_distance_mm": 647.9394654104483,
+    "rapid_z_distance_mm": 163.35,
+    "rapid_segments": 174,
+    "retract_count": 46,
+    "nonzero_cut_segments": 5012,
+    "median_cut_segment_mm": 0.12876359588884392,
+    "p95_cut_segment_mm": 4.089478097997345,
+    "cut_segments_at_most_0_1mm": 1974,
+    "cut_segments_at_most_0_1mm_percent": 39.385474860335194,
+    "cut_segments_at_most_0_25mm": 3389,
+    "cut_segments_at_most_0_25mm_percent": 67.61771747805267,
+    "cut_junctions": 4956,
+    "cut_junctions_at_least_90_degrees": 42,
+    "cut_junctions_at_least_90_degrees_percent": 0.847457627118644,
+    "cut_junctions_at_least_135_degrees": 6,
+    "cut_junctions_at_least_135_degrees_percent": 0.12106537530266344,
+    "retracts_per_1000_commands": 36.74121405750799,
+    "spindleCommand": 1000
+  },
+  "preview_motion_match": true,
+  "geometry": {
+    "stock": {
+      "width": 152.4,
+      "height": 203.2,
+      "thickness": 3.25
+    },
+    "origin": "Lower-left corner of operator-confirmed clear area; Z zero at stock top"
+  }
+}

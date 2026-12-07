@@ -1,0 +1,206 @@
+{
+  "sampling_mm": 0.1,
+  "tab_centers_retained_mm": [
+    1.25,
+    1.25,
+    1.25,
+    1.25
+  ],
+  "added_grooves": {
+    "far upper lid and iris": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 88.6
+    },
+    "far lower lid": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 72.1
+    },
+    "near upper lid and iris": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 87.7
+    },
+    "near lower lid": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 76.0
+    },
+    "far brow edge": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 79.6
+    },
+    "near brow edge": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 80.7
+    },
+    "left nostril": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 89.2
+    },
+    "right nostril": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 87.7
+    },
+    "nose bridge edge": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 75.0
+    },
+    "nose base": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 73.2
+    },
+    "upper lip and philtrum": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 81.7
+    },
+    "lower lip": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 75.4
+    },
+    "left ear crease": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 82.4
+    },
+    "right ear crease": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 83.0
+    },
+    "right ear tip fold": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 77.6
+    },
+    "left bridge": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 74.6
+    },
+    "right bridge": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 79.3
+    },
+    "right jowl": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 82.5
+    },
+    "jowl turn": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 74.2
+    },
+    "coat stroke 1": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 75.3
+    },
+    "coat stroke 2": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 73.0
+    },
+    "coat stroke 3": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 74.6
+    },
+    "coat stroke 4": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 75.1
+    },
+    "coat stroke 5": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 71.8
+    },
+    "coat stroke 6": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 73.9
+    },
+    "coat stroke 7": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 76.2
+    },
+    "coat stroke 8": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 74.8
+    },
+    "coat stroke 9": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 72.7
+    },
+    "coat stroke 10": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 73.6
+    },
+    "coat stroke 11": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 73.0
+    },
+    "coat stroke 12": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 72.9
+    },
+    "coat stroke 13": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 74.6
+    },
+    "coat stroke 14": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 74.1
+    },
+    "coat stroke 15": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 73.4
+    },
+    "coat stroke 16": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 74.1
+    },
+    "coat stroke 17": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 71.3
+    },
+    "coat stroke 18": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 74.1
+    },
+    "coat stroke 19": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 74.5
+    },
+    "coat stroke 20": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 71.4
+    },
+    "whisker pore 1": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 63.7
+    },
+    "whisker pore 2": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 64.9
+    },
+    "whisker pore 3": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 63.7
+    },
+    "whisker pore 4": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 64.9
+    },
+    "whisker pore 5": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 62.5
+    },
+    "whisker pore 6": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 64.9
+    },
+    "whisker pore 7": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 62.5
+    },
+    "whisker pore 8": {
+      "deepest_sample_mm": 0.4,
+      "percent_at_least_0.35_mm_deep": 64.9
+    }
+  },
+  "caveat": "Sampled cutter geometry only. Finish durability requires a same-stock sanding test.",
+  "tab_core_minimum_retained_mm": [
+    1.25,
+    1.25,
+    1.25,
+    1.25
+  ]
+}

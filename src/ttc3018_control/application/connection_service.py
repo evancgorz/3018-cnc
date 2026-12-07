@@ -67,6 +67,7 @@ class ConnectionService:
         self._auto_index = 0
         self._auto_failures: list[str] = []
         self.usb_setup_only = False
+        self.usb_job_mode = False
         self._wifi_bootstrap: WifiBootstrap | None = None
 
     @property
@@ -165,7 +166,7 @@ class ConnectionService:
                 self._wifi_bootstrap.cancel()
                 self._wifi_bootstrap = None
 
-    def connect_usb(self, port: str) -> ConnectionOutcome:
+    def connect_usb(self, port: str, *, job_mode: bool = False) -> ConnectionOutcome:
         port = port.strip()
         if not port:
             return ConnectionOutcome(False, "Select a serial port first")
@@ -184,6 +185,7 @@ class ConnectionService:
             self.transport = transport
             self.mode = ConnectionMode.USB
             self.endpoint = port
+            self.usb_job_mode = job_mode
         return ConnectionOutcome(True, f"Connected to {port}; waiting for GRBL status", self.mode, port)
 
     def connect_simulation(self) -> ConnectionOutcome:
@@ -344,7 +346,7 @@ class ConnectionService:
             preferred = str(getattr(settings, "preferred_transport", "USB serial"))
             usb = [("usb", usb_candidate)] if usb_candidate else []
             wifi = [("wifi", f"{wifi_host}:{wifi_port}")] if wifi_candidate else []
-            self._auto_candidates = (wifi + usb) if preferred == "Wi-Fi TCP" else (usb + wifi)
+            self._auto_candidates = (wifi + usb) if preferred == "Wi-Fi TCP" else usb
             self._auto_index = 0
             self._auto_failures = []
             if not usb_candidate and len(available) > 1:
@@ -375,7 +377,7 @@ class ConnectionService:
             kind, value = self._auto_candidates[self._auto_index]
             self._auto_index += 1
             if kind == "usb":
-                outcome = self.connect_usb(value)
+                outcome = self.connect_usb(value, job_mode=True)
                 if outcome.accepted:
                     self._auto_candidates = []
                     return outcome
@@ -445,6 +447,7 @@ class ConnectionService:
             runtime = self.simulation_runtime
             self.transport = None
             self.simulation_runtime = None
+            self.usb_job_mode = False
             self._wifi_connecting = False
             self._drain_wifi_results_locked()
         self._safe_disconnect(transport)
@@ -478,7 +481,7 @@ class ConnectionService:
     def send_line(self, command: bytes, display_text: str | None = None) -> None:
         if self.transport is None:
             raise RuntimeError("Not connected")
-        if self.usb_setup_only and self.mode is ConnectionMode.USB:
+        if self.usb_setup_only and self.mode is ConnectionMode.USB and not self.usb_job_mode:
             normalized = command.strip().upper()
             if normalized not in {b"[ESP111]", b"$$", b"$I", b"$G", b"$#", b"$N", b"M5"}:
                 raise RuntimeError("USB is bootstrap only; connect verified Wi-Fi before physical operations")
@@ -487,7 +490,8 @@ class ConnectionService:
     def send_realtime(self, command: bytes) -> None:
         if self.transport is None:
             raise RuntimeError("Not connected")
-        if self.usb_setup_only and self.mode is ConnectionMode.USB and command not in {b"?", b"!", b"\x18", b"\x85"}:
+        if (self.usb_setup_only and self.mode is ConnectionMode.USB and not self.usb_job_mode
+                and command not in {b"?", b"!", b"\x18", b"\x85"}):
             raise RuntimeError("USB is bootstrap only; realtime resume/operation requires verified Wi-Fi")
         self.transport.send_realtime(command)
 

@@ -32,12 +32,13 @@ ApplicationWindow {
     // Stack order is Configure, Prepare, Job, Machine. Direct
     // guidedIndex overrides remain useful to headless render fixtures.
     readonly property bool inMachineWorkspace: guidedIndex >= 1 && guidedIndex <= 3 && !configureOpen
+    readonly property bool zProbePageVisible: guidedIndex === 3 && !configureOpen
+    onZProbePageVisibleChanged: syncZProbeResultDialog()
     readonly property int machineSetupStep: !appViewModel || !appViewModel.connected ? 1 : (!appViewModel.reference_trusted ? 2 : 3)
     readonly property int guidedContentIndex: guidedIndex === 0 ? 0 : (guidedIndex === 4 ? 1 : (guidedIndex >= 5 ? 2 : 3))
     readonly property int effectiveContentIndex: configureOpen ? 0 : guidedContentIndex
     readonly property int setup_section_index: setupPage.sectionIndex
     property string toastText: ""
-    property string selectedTransport: "USB serial"
     property real jogStep: 0.1
     property bool zProbeWasConnected: false
     property string zProbeLastBackendSession: ""
@@ -67,8 +68,13 @@ ApplicationWindow {
     }
 
     function syncZProbeResultDialog() {
-        if (!appViewModel)
+        if (!appViewModel || !zProbeResultDialog)
             return
+        if (!zProbePageVisible) {
+            if (zProbeResultDialog.visible)
+                zProbeResultDialog.close()
+            return
+        }
 
         const connected = Boolean(appViewModel.connected)
         const backendSession = String(appViewModel.z_probe_backend_session_id || "")
@@ -129,7 +135,7 @@ ApplicationWindow {
         }
         const continuationStateOnReconnect = reconnected
             && (state === "lowering" || state === "complete" || state === "failed")
-        if ((state !== "waiting-removal" && !continuationStateOnReconnect) || zProbeResultDialog.visible)
+        if ((state !== "waiting-removal" && state !== "failed" && !continuationStateOnReconnect) || zProbeResultDialog.visible)
             return
         if (zProbeDismissedTransactionKey === zProbeCurrentTransactionKey
                 && zProbeDismissedBackendSession === backendSession)
@@ -220,7 +226,6 @@ ApplicationWindow {
             actionConfirmDialog.open()
         }
         function onUnreferenced_jog_requested() { unreferencedJogDialog.open() }
-        function onAuto_connection_failed(message) { connectionDialog.open() }
         function onStep_model_imported(recommendedMode) {
             const index = modeCombo.find(recommendedMode)
             if (index >= 0) modeCombo.currentIndex = index
@@ -306,6 +311,7 @@ ApplicationWindow {
     Dialog {
         id: connectionDialog
         objectName: "connectionDialog"
+        property bool transportInitialized: false
         modal: true
         title: "Connect to controller"
         width: 460
@@ -313,6 +319,14 @@ ApplicationWindow {
         x: Math.round((window.width - width) / 2)
         y: Math.round((window.usableContentHeight - height) / 2)
         standardButtons: Dialog.NoButton
+        onOpened: {
+            if (!transportInitialized) {
+                transportCombo.currentIndex = 0
+                transportInitialized = true
+            }
+            if (appViewModel && transportCombo.currentIndex === 0)
+                appViewModel.refresh_ports()
+        }
         background: Rectangle { color: window.palette.surface; radius: 12; border.color: window.palette.divider; border.width: 1 }
 
         ColumnLayout {
@@ -322,7 +336,13 @@ ApplicationWindow {
             Label { text: "Choose how Pine should reach GRBL."; color: window.palette.muted; wrapMode: Text.Wrap; Layout.fillWidth: true }
             Label { visible: appViewModel && appViewModel.auto_connection_state === "failed"; text: appViewModel && appViewModel.auto_connection_attempts.length > 0 ? "Automatic attempts: " + appViewModel.auto_connection_attempts.join(" · ") : "Automatic connection failed — choose an endpoint."; color: window.palette.warning; wrapMode: Text.Wrap; Layout.fillWidth: true }
             Label { text: "Transport"; color: window.palette.subtle; font.pixelSize: 11 }
-            ComboBox { id: transportCombo; Layout.fillWidth: true; model: ["USB serial", "Wi-Fi TCP", "Virtual Machine (Digital Twin)"]; currentIndex: appViewModel && appViewModel.preferred_transport === "Wi-Fi TCP" ? 1 : 0; onActivated: window.selectedTransport = currentText }
+            ComboBox {
+                id: transportCombo
+                objectName: "connectionTransport"
+                Layout.fillWidth: true
+                model: ["USB serial", "Virtual Machine (Digital Twin)"]
+                onActivated: if (appViewModel && currentIndex === 0) appViewModel.refresh_ports()
+            }
 
             ColumnLayout {
                 visible: transportCombo.currentText === "USB serial"
@@ -334,19 +354,6 @@ ApplicationWindow {
                     ComboBox { id: portCombo; Layout.fillWidth: true; model: appViewModel ? appViewModel.ports : []; currentIndex: 0 }
                     SecondaryButton { text: "Refresh"; onClicked: appViewModel.refresh_ports() }
                 }
-            }
-
-            ColumnLayout {
-                visible: transportCombo.currentText === "Wi-Fi TCP"
-                Layout.fillWidth: true
-                spacing: 7
-                Label { text: "Controller address"; color: window.palette.subtle; font.pixelSize: 11 }
-                RowLayout {
-                    Layout.fillWidth: true
-                    Field { id: wifiHostField; Layout.fillWidth: true; text: appViewModel ? appViewModel.saved_wifi_host : "192.168.4.1"; placeholderText: "IP address or host name" }
-                    Field { id: wifiPortField; Layout.preferredWidth: 82; text: appViewModel ? String(appViewModel.saved_wifi_port) : "23"; validator: IntValidator { bottom: 1; top: 65535 } }
-                }
-                MutedLabel { text: "You can remove USB and connect over the controller's Wi-Fi TCP endpoint." }
             }
 
             ColumnLayout {
@@ -371,10 +378,9 @@ ApplicationWindow {
                 SecondaryButton { text: "Cancel"; onClicked: connectionDialog.close() }
                 PrimaryButton {
                     text: transportCombo.currentText === "Virtual Machine (Digital Twin)" ? "Start Digital Twin" : "Connect"
-                    enabled: appViewModel && (transportCombo.currentText === "USB serial" ? portCombo.currentText.length > 0 : transportCombo.currentText === "Virtual Machine (Digital Twin)" ? true : wifiHostField.text.trim().length > 0)
+                    enabled: appViewModel && !appViewModel.connected && (transportCombo.currentText === "USB serial" ? portCombo.currentText.length > 0 : transportCombo.currentText === "Virtual Machine (Digital Twin)")
                     onClicked: {
-                        if (transportCombo.currentText === "USB serial") appViewModel.connect_to_usb(portCombo.currentText)
-                        else if (transportCombo.currentText === "Wi-Fi TCP") appViewModel.connect_to_wifi(wifiHostField.text, Number(wifiPortField.text))
+                        if (transportCombo.currentText === "USB serial") appViewModel.connect_to_usb(portCombo.currentText, true)
                         else { appViewModel.configure_simulation(simulationSpeed.currentText, simulationWorkpiece.currentText); appViewModel.connect_to_simulation() }
                         connectionDialog.close()
                     }
@@ -498,7 +504,6 @@ ApplicationWindow {
         x: Math.round((window.width - width) / 2)
         y: Math.round((window.usableContentHeight - height) / 2)
         standardButtons: Dialog.NoButton
-        onOpened: if (appViewModel && transportCombo.currentText === "USB serial") appViewModel.refresh_ports()
         background: Rectangle { color: window.palette.surface; radius: 12; border.color: window.palette.divider; border.width: 1 }
         ColumnLayout { anchors.fill: parent; anchors.margins: 20; spacing: 10
             Label { text: "Commissioned conductive corner-circle fixture"; color: window.palette.text; font.pixelSize: 18; font.weight: Font.DemiBold }
@@ -542,8 +547,11 @@ ApplicationWindow {
         appPalette: window.palette
         dialogWidth: window.width
         dialogHeight: window.usableContentHeight
-        onContinueRequested: function(transactionId) { if (appViewModel) appViewModel.continue_z_probe_to_surface(transactionId) }
+        parent: Overlay.overlay
+        onRemovalConfirmed: if (appViewModel) appViewModel.acknowledge_z_touch_plate_removed()
         onDismissed: function(transactionKey, backendSessionId) {
+            if (!window.zProbePageVisible)
+                return
             window.zProbeDismissedTransactionKey = transactionKey
             window.zProbeDismissedBackendSession = backendSessionId
         }
@@ -677,33 +685,6 @@ ApplicationWindow {
                     else appViewModel.create_text(textField.text, fontCombo.currentText, Number(heightField.text), Number(depthField.text), Number(safeField.text), Number(cutField.text), Number(plungeField.text), Number(letterSpacingField.text), Number(lineSpacingField.text), alignmentCombo.currentText, Number(rpmField.text))
                     engravingDialog.close(); window.selectGuidedStep(4)
                 } }
-            }
-        }
-    }
-
-    Dialog {
-        id: wifiSetupDialog
-        modal: true
-        title: "Configure controller Wi-Fi"
-        width: 560
-        height: 370
-        x: Math.round((window.width - width) / 2)
-        y: Math.round((window.usableContentHeight - height) / 2)
-        standardButtons: Dialog.NoButton
-        background: Rectangle { color: window.palette.surface; radius: 12; border.color: window.palette.divider; border.width: 1 }
-        ColumnLayout {
-            anchors.fill: parent; anchors.margins: 20; spacing: 12
-            Label { text: "Send station-mode settings to the controller over USB."; color: window.palette.text; font.pixelSize: 16; font.weight: Font.DemiBold }
-            Label { text: "The controller will restart after the transaction. Use a 2.4 GHz network; credentials are never saved by this app."; color: window.palette.muted; wrapMode: Text.Wrap; Layout.fillWidth: true }
-            Label { text: "Network name (SSID)"; color: window.palette.subtle; font.pixelSize: 11 }
-            Field { id: wifiSsidField; Layout.fillWidth: true }
-            Label { text: "Wi-Fi password"; color: window.palette.subtle; font.pixelSize: 11 }
-            Field { id: wifiPasswordField; Layout.fillWidth: true; echoMode: TextInput.Password }
-            Item { Layout.fillHeight: true }
-            RowLayout { Layout.fillWidth: true
-                Item { Layout.fillWidth: true }
-                SecondaryButton { text: "Cancel"; onClicked: wifiSetupDialog.close() }
-                PrimaryButton { text: "Configure"; enabled: appViewModel && appViewModel.connected; onClicked: { appViewModel.configure_wifi(wifiSsidField.text, wifiPasswordField.text); wifiPasswordField.text = ""; wifiSetupDialog.close() } }
             }
         }
     }
@@ -1573,9 +1554,12 @@ ApplicationWindow {
                 }
                 Item { Layout.fillWidth: true }
                 Pill { visible: appViewModel && appViewModel.header_status_visible; label: appViewModel ? appViewModel.header_status_text : ""; tone: appViewModel && appViewModel.safety_attention ? window.palette.warning : window.palette.danger }
-                RowLayout { visible: appViewModel && appViewModel.job_active; spacing: 5
-                    SecondaryButton { objectName: "pauseJob"; visible: appViewModel && appViewModel.job_state !== "Paused"; text: "Pause"; onClicked: appViewModel.pause_job() }
-                    SecondaryButton { objectName: "resumeJob"; visible: appViewModel && appViewModel.job_state === "Paused"; text: "Resume"; onClicked: appViewModel.resume_job() }
+                RowLayout {
+                    visible: appViewModel && (appViewModel.job_active || (window.guidedIndex === 6 && appViewModel.job_file !== "No G-code loaded"))
+                    enabled: appViewModel && appViewModel.job_active
+                    spacing: 5
+                    SecondaryButton { objectName: "pauseJob"; Layout.preferredWidth: 80; visible: appViewModel && appViewModel.job_state !== "Paused"; text: "Pause"; onClicked: appViewModel.pause_job() }
+                    SecondaryButton { objectName: "resumeJob"; Layout.preferredWidth: 80; visible: appViewModel && appViewModel.job_state === "Paused"; text: "Resume"; onClicked: appViewModel.resume_job() }
                     PrimaryButton { objectName: "abortJob"; text: "Abort"; dangerous: true; onClicked: appViewModel.abort_job() }
                 }
                 SecondaryButton { objectName: "showSimulator"; visible: appViewModel && appViewModel.simulation_active && appViewModel.expert_mode; text: "Show simulator"; onClicked: window.showSimulator() }
@@ -1603,10 +1587,12 @@ ApplicationWindow {
             }
 
             OperationBanner {
+                objectName: "operationBanner"
                 Layout.fillWidth: true
                 Layout.preferredHeight: 36
                 palette: window.palette
-                active: appViewModel && appViewModel.operation_active
+                reserveSpace: false
+                active: appViewModel && appViewModel.operation_active && !appViewModel.job_active
                 name: appViewModel ? appViewModel.operation_name : ""
                 phase: appViewModel ? appViewModel.operation_phase : ""
                 progress: appViewModel ? appViewModel.operation_progress : 0
@@ -1673,19 +1659,20 @@ ApplicationWindow {
         anchors.top: parent.top
         anchors.leftMargin: 18
         anchors.rightMargin: 18
-        anchors.topMargin: 198
-        z: 20
+        anchors.topMargin: 18
         palette: window.palette
         active: appViewModel && appViewModel.has_issue
         title: appViewModel ? appViewModel.issue_title : ""
         explanation: appViewModel ? appViewModel.issue_explanation : ""
         actions: appViewModel ? appViewModel.issue_actions : []
         onActionRequested: window.routeIssueAction(action)
+        onDismissRequested: if (appViewModel) appViewModel.dismiss_issue()
     }
 
     StackLayout {
         anchors.fill: parent
         anchors.margins: 18
+        anchors.topMargin: issueBanner.visible ? issueBanner.y + issueBanner.height + 12 : 18
         currentIndex: window.effectiveContentIndex
 
         // Configure — persistent machine definition and commissioning
@@ -1736,11 +1723,8 @@ ApplicationWindow {
                                 Divider {}
                                 Label { text: "Connection defaults"; color: window.palette.text; font.weight: Font.DemiBold }
                                 RowLayout { Layout.fillWidth: true
-                                    ComboBox { id: configTransport; Layout.preferredWidth: 140; model: ["Wi-Fi TCP", "USB serial"]; currentIndex: appViewModel && appViewModel.preferred_transport === "USB serial" ? 1 : 0 }
-                                    Field { id: configWifiHost; visible: configTransport.currentText === "Wi-Fi TCP"; Layout.fillWidth: true; text: appViewModel ? appViewModel.saved_wifi_host : ""; placeholderText: "Controller host" }
-                                    Field { id: configWifiPort; visible: configTransport.currentText === "Wi-Fi TCP"; Layout.preferredWidth: 72; text: appViewModel ? String(appViewModel.saved_wifi_port) : "23"; validator: IntValidator { bottom: 1; top: 65535 } }
-                                    Field { id: configUsbPort; visible: configTransport.currentText === "USB serial"; Layout.fillWidth: true; text: appViewModel ? appViewModel.saved_usb_port : ""; placeholderText: "COM port" }
-                                    SecondaryButton { objectName: "saveConnectionDefaults"; text: "Save"; enabled: appViewModel && !appViewModel.connected; disabledReason: "Disconnect before changing connection defaults."; onClicked: appViewModel.save_connection_defaults(configTransport.currentText, configWifiHost.text, Number(configWifiPort.text), configUsbPort.text) }
+                                    Field { id: configUsbPort; Layout.fillWidth: true; text: appViewModel ? appViewModel.saved_usb_port : ""; placeholderText: "COM port" }
+                                    SecondaryButton { objectName: "saveConnectionDefaults"; text: "Save"; enabled: appViewModel && !appViewModel.connected; disabledReason: "Disconnect before changing connection defaults."; onClicked: appViewModel.save_connection_defaults("USB serial", appViewModel.saved_wifi_host, appViewModel.saved_wifi_port, configUsbPort.text) }
                                 }
                                 Label { text: "Connect uses these saved values automatically; opening Configure never starts a connection."; color: window.palette.subtle; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true }
                             }
@@ -1890,14 +1874,14 @@ ApplicationWindow {
                     Label { Layout.fillWidth: true; text: appViewModel ? appViewModel.job_file : ""; color: window.palette.muted; elide: Text.ElideMiddle }
                     SecondaryButton { objectName: "jobOpen"; text: "Open job…"; enabled: appViewModel && !appViewModel.job_active; onClicked: gcodeFileDialog.open() }
                     WorkspaceButton { objectName: "guidedStep5"; text: "Review"; checked: window.guidedIndex === 5; onClicked: window.selectGuidedStep(5) }
-                    WorkspaceButton { objectName: "guidedStep6"; text: "Run"; checked: window.guidedIndex === 6; onClicked: window.selectGuidedStep(6) }
+                    WorkspaceButton { objectName: "guidedStep6"; text: appViewModel && appViewModel.job_active ? "Running" : "Run"; checked: window.guidedIndex === 6; enabled: !(appViewModel && appViewModel.job_active && window.guidedIndex === 6); onClicked: window.selectGuidedStep(6) }
                 }
                 ColumnLayout {
                     objectName: "controllerRecovery"
                     Layout.fillWidth: true
                     property var recovery: appViewModel ? appViewModel.watchdog_recovery : ({})
                     property var continuation: appViewModel ? appViewModel.automatic_continuation : ({})
-                    visible: Boolean(recovery.state && recovery.state !== "idle") || Boolean(continuation.enabled)
+                    visible: Boolean(recovery.state && recovery.state !== "idle") || Boolean(continuation.enabled) || continuation.state === "unavailable"
                     Label { text: parent.recovery.message || ""; visible: Boolean(text); color: window.palette.warning; Layout.fillWidth: true; wrapMode: Text.Wrap; textFormat: Text.PlainText }
                     Label {
                         text: parent.continuation.message || (parent.continuation.enabled ? "Automatic continuation enabled for this job" : "")
@@ -1908,15 +1892,33 @@ ApplicationWindow {
                     SecondaryButton { text: "Cancel recovery"; visible: Boolean(parent.recovery.can_cancel); Layout.fillWidth: true; onClicked: appViewModel.cancel_watchdog_recovery() }
                     SecondaryButton { text: "Open connection choices"; visible: parent.recovery.state === "failed" && appViewModel && !appViewModel.connected; Layout.fillWidth: true; onClicked: connectionDialog.open() }
                 }
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: appViewModel && Boolean(appViewModel.job_queue.state) && appViewModel.job_queue.state !== "idle"
+                    Label { Layout.fillWidth: true; text: appViewModel ? (appViewModel.job_queue.message || "") : ""; color: window.palette.muted; wrapMode: Text.Wrap }
+                    SecondaryButton { text: "Cancel next jobs"; visible: appViewModel && Boolean(appViewModel.job_queue.active); onClicked: appViewModel.cancel_job_queue() }
+                }
                 RowLayout { Layout.fillWidth: true; Layout.fillHeight: true; spacing: 14
                     Panel { Layout.fillWidth: true; Layout.fillHeight: true
+                        ColumnLayout { anchors.fill: parent; anchors.margins: 12; spacing: 6
                         ToolpathCanvas {
+                            id: jobPlot
                             objectName: "jobPreview"
-                            anchors.fill: parent; anchors.margins: 18
+                            Layout.fillWidth: true; Layout.fillHeight: true
                             modeLabel: window.guidedIndex === 6 ? "RUN" : "REVIEW"; showJob: true
-                            showCurrentLayer: window.guidedIndex === 6 && guidedRunPage.showCurrentLayer
-                            showCuttingPath: window.guidedIndex !== 6 || guidedRunPage.showCuttingPath
-                            showRapidPaths: window.guidedIndex !== 6 || guidedRunPage.showRapidPaths
+                            showCurrentLayer: guidedRunPage.showCurrentLayer
+                            showCuttingPath: guidedRunPage.showCuttingPath
+                            showRapidPaths: guidedRunPage.showRapidPaths
+                        }
+                        RowLayout { objectName: "runPlotLayerControls"; Layout.fillWidth: true; spacing: 8
+                            ModernCheckBox { objectName: "showCurrentLayer"; palette: window.palette; labelColor: window.palette.success; text: "Current layer"; checked: guidedRunPage.showCurrentLayer; onClicked: guidedRunPage.showCurrentLayer = checked }
+                            ModernCheckBox { objectName: "showCuttingPath"; palette: window.palette; labelColor: window.palette.accent; text: "Cutting"; checked: guidedRunPage.showCuttingPath; onClicked: guidedRunPage.showCuttingPath = checked }
+                            ModernCheckBox { objectName: "showRapidPaths"; palette: window.palette; labelColor: "#F2B84B"; text: "Rapids"; checked: guidedRunPage.showRapidPaths; enabled: appViewModel && appViewModel.preview_path_layers_available; onClicked: guidedRunPage.showRapidPaths = checked }
+                            Item { Layout.fillWidth: true }
+                            SecondaryButton { objectName: "plotFit"; text: "Fit"; padding: 7; implicitHeight: 28; onClicked: jobPlot.zoomFactor = 1 }
+                            SecondaryButton { objectName: "plotZoomIn"; text: "+"; padding: 7; implicitHeight: 28; enabled: jobPlot.zoomFactor < 6; onClicked: jobPlot.zoomFactor = Math.min(6, jobPlot.zoomFactor * 1.25) }
+                            SecondaryButton { objectName: "plotZoomOut"; text: "−"; padding: 7; implicitHeight: 28; enabled: jobPlot.zoomFactor > 1; onClicked: jobPlot.zoomFactor = Math.max(1, jobPlot.zoomFactor / 1.25) }
+                        }
                         }
                     }
                     StackLayout { Layout.preferredWidth: 355; Layout.minimumWidth: 355; Layout.maximumWidth: 355; Layout.fillHeight: true
@@ -1968,19 +1970,15 @@ ApplicationWindow {
                     }
                     Item { objectName: "guidedRunPage"
                 Panel { objectName: "guidedRunContent"; anchors.fill: parent
-                    ScrollView { anchors.fill: parent; anchors.margins: 18; clip: true; contentWidth: availableWidth
-                        ColumnLayout { width: parent.width; spacing: 13
+                    ScrollView { id: runScroll; anchors.fill: parent; anchors.margins: 18; clip: true; contentWidth: availableWidth
+                        ScrollBar.vertical.policy: ScrollBar.AlwaysOn
+                        ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+                        ColumnLayout { width: runScroll.availableWidth; spacing: 8
                             Rectangle { objectName: "runSafetyAttention"; visible: appViewModel && appViewModel.safety_attention; Layout.fillWidth: true; implicitHeight: runAttentionText.implicitHeight + 18; radius: 10; color: Qt.rgba(window.palette.warning.r, window.palette.warning.g, window.palette.warning.b, 0.14); border.color: window.palette.warning; border.width: 1
                                 Label { id: runAttentionText; anchors.fill: parent; anchors.margins: 9; text: appViewModel ? appViewModel.safety_attention_text : "Safety attention required"; color: window.palette.warning; wrapMode: Text.Wrap; verticalAlignment: Text.AlignVCenter }
                             }
                             SectionTitle { text: "Run" }
-                            Label { objectName: "guidedStepContentRun"; text: "Complete the physical preflight, then use the guarded execution controls. Essential recovery remains available while running."; color: window.palette.muted; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                            ColumnLayout { objectName: "runPlotLayerControls"; visible: window.guidedIndex === 6 && appViewModel && appViewModel.job_file !== "No G-code loaded"; Layout.fillWidth: true; spacing: 2
-                                Label { text: "Plot layers"; color: window.palette.text; font.pixelSize: 13; font.weight: Font.DemiBold }
-                                ModernCheckBox { objectName: "showCurrentLayer"; Layout.fillWidth: true; palette: window.palette; text: "Current cutting layer"; checked: guidedRunPage.showCurrentLayer; onToggled: guidedRunPage.showCurrentLayer = checked }
-                                ModernCheckBox { objectName: "showCuttingPath"; Layout.fillWidth: true; palette: window.palette; text: "Cutting paths"; checked: guidedRunPage.showCuttingPath; onToggled: guidedRunPage.showCuttingPath = checked }
-                                ModernCheckBox { objectName: "showRapidPaths"; Layout.fillWidth: true; palette: window.palette; text: "Rapid move paths"; checked: guidedRunPage.showRapidPaths; onToggled: guidedRunPage.showRapidPaths = checked }
-                            }
+                            Label { objectName: "guidedStepContentRun"; visible: appViewModel && !appViewModel.job_active; text: appViewModel && appViewModel.job_active ? "Job in progress" : "Confirm setup, then start."; color: window.palette.muted; wrapMode: Text.Wrap; Layout.fillWidth: true }
                             Rectangle { objectName: "runTravelCalibration"; visible: appViewModel && (appViewModel.travel_calibration_active || appViewModel.travel_calibration_can_accept); Layout.fillWidth: true; implicitHeight: calibrationRunContent.implicitHeight + 24; radius: 12; color: Qt.rgba(window.palette.accent.r, window.palette.accent.g, window.palette.accent.b, 0.12); border.color: window.palette.accent; border.width: 1
                                 ColumnLayout { id: calibrationRunContent; anchors.fill: parent; anchors.margins: 12; spacing: 8
                                     Label { text: "Travel envelope calibration"; color: window.palette.text; font.pixelSize: 16; font.weight: Font.DemiBold }
@@ -1993,18 +1991,54 @@ ApplicationWindow {
                                     }
                                 }
                             }
-                            Pill { label: appViewModel && appViewModel.review_facts.validation === "passed" ? "Envelope check passed" : "Validation not complete"; tone: appViewModel && appViewModel.review_facts.validation === "passed" ? window.palette.success : window.palette.warning }
                             Divider {}
-                            Label { text: appViewModel && appViewModel.job_active ? (appViewModel.job_state.toLowerCase() === "draining" ? "All commands accepted · waiting for physical motion to finish" : appViewModel.job_state + " · " + appViewModel.job_progress + "% commands accepted") : (appViewModel && appViewModel.next_part_available ? "Job complete" : "Ready when verified"); color: window.palette.text; font.pixelSize: 18; font.weight: Font.DemiBold; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                            RowLayout { Layout.fillWidth: true
+                            Label { objectName: "jobProgressLabel"; text: appViewModel && appViewModel.job_active ? (appViewModel.job_state.toLowerCase() === "draining" ? "Finishing motion" : appViewModel.job_state + " · " + appViewModel.job_progress + "% accepted") : (appViewModel && appViewModel.next_part_available ? "Job complete" : "Ready when verified"); color: window.palette.text; font.pixelSize: 16; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.preferredHeight: 26; Layout.fillWidth: true }
+                            ProgressBar {
+                                id: jobProgressBar
+                                objectName: "jobProgressBar"
+                                hoverEnabled: true
+                                ToolTip.visible: hovered
+                                ToolTip.delay: 500
+                                ToolTip.text: "Progress follows commands accepted by the controller. Motion can continue after 100%. Remaining time uses the moves left and the measured cutting pace."
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 24
+                                from: 0
+                                to: 100
+                                value: appViewModel ? appViewModel.job_progress : 0
+                                visible: appViewModel && appViewModel.job_file !== "No G-code loaded"
+                                background: Rectangle { radius: 6; color: window.palette.subtle }
+                                contentItem: Item {
+                                    Rectangle {
+                                        width: parent.width * jobProgressBar.visualPosition
+                                        height: parent.height
+                                        radius: 6
+                                        color: window.palette.accent
+                                        Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                                    }
+                                }
+                            }
+                            RowLayout {
+                                objectName: "runTimeSummary"
+                                spacing: 16
+                                Layout.fillWidth: true
+                                visible: appViewModel && appViewModel.job_file !== "No G-code loaded"
+                                ColumnLayout {
+                                    Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.preferredWidth: (runScroll.availableWidth - 16) / 2; spacing: 2
+                                    Label { text: "Active elapsed"; color: window.palette.muted; font.pixelSize: 12 }
+                                    Label { text: appViewModel ? appViewModel.job_elapsed : "—"; color: window.palette.text; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true; Layout.minimumWidth: 0; Layout.preferredWidth: (runScroll.availableWidth - 16) / 2; spacing: 2
+                                    Label { text: "Remaining (est.)"; color: window.palette.muted; font.pixelSize: 12 }
+                                    Label { text: appViewModel ? appViewModel.job_time_remaining : "—"; color: window.palette.accent; font.pixelSize: 16; font.weight: Font.DemiBold }
+                                }
+                            }
+                            RowLayout { Layout.fillWidth: true; visible: appViewModel && appViewModel.job_file !== "No G-code loaded"
                                 Label { text: "Nominal CAM duration"; color: window.palette.muted; font.pixelSize: 12 }
                                 Label { text: appViewModel ? appViewModel.job_estimate : "—"; color: window.palette.text; font.pixelSize: 12 }
-                                Item { Layout.fillWidth: true }
-                                Label { visible: appViewModel && appViewModel.job_active; text: appViewModel ? ("Nominal plan left: " + appViewModel.job_time_remaining) : ""; color: window.palette.accent; font.pixelSize: 12; font.weight: Font.DemiBold }
                             }
-                            Label { visible: appViewModel && appViewModel.job_active; text: appViewModel ? "Observed active time: " + appViewModel.job_elapsed + " · physical ETA unavailable until motion-position tracking is calibrated" : ""; color: window.palette.muted; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
                             Label { visible: appViewModel && appViewModel.job_active; text: appViewModel && appViewModel.review_facts.fresh_status && appViewModel.feed !== "—" ? "Controller-reported feed: " + appViewModel.feed + " mm/min" : "Controller-reported feed: unavailable"; color: window.palette.muted; font.pixelSize: 12 }
-                            Rectangle { objectName: "jobRecoveryBookmark"; visible: appViewModel && appViewModel.job_recovery && appViewModel.job_recovery["state"] !== "none" && appViewModel.job_recovery["state"] !== "complete"; Layout.fillWidth: true; implicitHeight: recoveryBookmarkColumn.implicitHeight + 20; radius: 9; color: Qt.rgba(window.palette.warning.r, window.palette.warning.g, window.palette.warning.b, 0.10); border.color: window.palette.warning; border.width: 1
+                            Rectangle { objectName: "jobRecoveryBookmark"; visible: appViewModel && (!appViewModel.job_active || appViewModel.job_state === "Paused") && appViewModel.job_recovery && appViewModel.job_recovery["state"] !== "none" && appViewModel.job_recovery["state"] !== "complete"; Layout.fillWidth: true; implicitHeight: recoveryBookmarkColumn.implicitHeight + 20; radius: 9; color: Qt.rgba(window.palette.warning.r, window.palette.warning.g, window.palette.warning.b, 0.10); border.color: window.palette.warning; border.width: 1
                                 ColumnLayout { id: recoveryBookmarkColumn; anchors.fill: parent; anchors.margins: 10; spacing: 4
                                     Label { id: recoveryBookmarkText; text: appViewModel ? ("Recovery bookmark: " + (appViewModel.job_recovery["filename"] || "loaded job") + " · " + Number(appViewModel.job_recovery["accepted_commands"] || 0) + " of " + Number(appViewModel.job_recovery["total_commands"] || 0) + " commands accepted. This is review context, not a position-safe resume; home and restore work zero before preparing a restart.") : ""; color: window.palette.text; wrapMode: Text.Wrap; Layout.fillWidth: true }
                                     Label { objectName: "confirmedPauseBookmark"; visible: appViewModel && appViewModel.job_recovery && appViewModel.job_recovery["pause_bookmark"] ? appViewModel.job_recovery["pause_bookmark"]["confirmed"] === true : false; text: {
@@ -2020,22 +2054,31 @@ ApplicationWindow {
                                     color: window.palette.warning; wrapMode: Text.Wrap; Layout.fillWidth: true }
                                 }
                             }
-                            ProgressBar { Layout.fillWidth: true; from: 0; to: 100; value: appViewModel ? appViewModel.job_progress : 0; visible: appViewModel && appViewModel.review_facts.validation === "passed" }
-                            MutedLabel { visible: appViewModel && appViewModel.job_active; text: "Progress counts commands accepted by the controller; buffered motion may still be running. Time estimates exclude acceleration and corner slowdowns."; Layout.fillWidth: true }
-                            PineLiveCard { Layout.fillWidth: true; palette: window.palette }
-                            Label { text: appViewModel ? ("Validation: " + appViewModel.review_facts.validation + " · collision: " + appViewModel.review_facts.collision_analysis + " · supervisor: " + appViewModel.review_facts.supervisor) : "Validation facts unavailable"; color: window.palette.muted; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                            Label { objectName: "runPhysicalSafetyFacts"; text: appViewModel ? ("Independent E-stop: " + appViewModel.review_facts.physical_safety_input + " · hazardous-power evidence: " + appViewModel.review_facts.physical_power_removal) : "Independent safety facts unavailable"; color: appViewModel && appViewModel.review_facts.physical_safety_clear ? window.palette.success : window.palette.warning; wrapMode: Text.Wrap; Layout.fillWidth: true }
-                            Repeater { model: ["Machine is connected and Idle", "Virtual reference is trusted", "XYZ work zero is confirmed", "Envelope validation passed"]
-                                delegate: RowLayout { Layout.fillWidth: true; spacing: 8
-                                    property bool passed: index === 0 ? (appViewModel && appViewModel.review_facts.fresh_status) : index === 1 ? (appViewModel && appViewModel.reference_trusted) : index === 2 ? (appViewModel && appViewModel.work_zero_confirmed) : (appViewModel && appViewModel.review_facts.bounds_checked)
-                                    Rectangle { width: 17; height: 17; radius: 8.5; color: parent.passed ? Qt.rgba(window.palette.success.r, window.palette.success.g, window.palette.success.b, 0.18) : "transparent"; border.color: parent.passed ? window.palette.success : window.palette.subtle; border.width: 1; Label { anchors.centerIn: parent; text: parent.parent.passed ? "✓" : ""; color: window.palette.success; font.bold: true } }
-                                    Label { text: modelData; color: parent.passed ? window.palette.text : window.palette.muted; font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.Wrap }
-                                }
+                            Label {
+                                objectName: "runValidationSummary"
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 20
+                                text: appViewModel && appViewModel.review_facts.bounds_checked ? "✓ Path fits machine travel" : "Path needs review"
+                                color: appViewModel && appViewModel.review_facts.bounds_checked ? window.palette.muted : window.palette.warning
+                                font.pixelSize: 11
+                                elide: Text.ElideRight
                             }
-                            ModernCheckBox { objectName: "physicalPreflight"; visible: window.guidedIndex === 6; Layout.fillWidth: true; palette: window.palette; text: "Material and tool are secure"; checked: appViewModel && appViewModel.guided_preflight_confirmed; onClicked: if (appViewModel) appViewModel.set_physical_preflight_confirmed(checked) }
+                            ModernCheckBox { objectName: "physicalPreflight"; enabled: appViewModel && !appViewModel.job_active; visible: window.guidedIndex === 6 && appViewModel && !appViewModel.job_active; Layout.fillWidth: true; palette: window.palette; text: "Material and tool are secure"; checked: appViewModel && appViewModel.guided_preflight_confirmed; onClicked: if (appViewModel) appViewModel.set_physical_preflight_confirmed(checked) }
+                            ModernCheckBox {
+                                objectName: "automaticJobContinuation"
+                                visible: window.guidedIndex === 6 && appViewModel && appViewModel.automatic_continuation_available
+                                enabled: Boolean(appViewModel && appViewModel.connected)
+                                Layout.fillWidth: true
+                                palette: window.palette
+                                text: "Auto-recover connection"
+                                ToolTip.visible: hovered
+                                ToolTip.text: "Re-home and resume after connection loss"
+                                checked: appViewModel && Boolean(appViewModel.automatic_continuation.enabled_by_default)
+                                onClicked: if (appViewModel) appViewModel.set_automatic_continuation(checked)
+                            }
                             Item { Layout.fillHeight: true }
-                            PrimaryButton { objectName: "startJob"; visible: window.guidedIndex === 6; Layout.fillWidth: true; text: "Start job"; enabled: appViewModel && appViewModel.start_job_action_ready; disabledReason: appViewModel ? appViewModel.start_job_block_reason : "Job status is unavailable."; opacity: enabled ? 1 : 0.55; onClicked: appViewModel.start_job() }
-                            Label { objectName: "startJobGateMessage"; visible: appViewModel && !appViewModel.start_job_action_ready; Layout.fillWidth: true; text: appViewModel ? appViewModel.start_job_block_reason : "Job status is unavailable."; color: window.palette.warning; font.pixelSize: 11; wrapMode: Text.Wrap }
+                            PrimaryButton { objectName: "startJob"; visible: window.guidedIndex === 6; Layout.fillWidth: true; text: "Start job"; enabled: appViewModel && !appViewModel.job_active && appViewModel.start_job_action_ready; disabledReason: appViewModel ? appViewModel.start_job_block_reason : "Job status is unavailable."; opacity: enabled ? 1 : 0.55; onClicked: appViewModel.start_job() }
+                            Label { objectName: "startJobGateMessage"; visible: appViewModel && !appViewModel.job_active && !appViewModel.start_job_action_ready; Layout.fillWidth: true; text: appViewModel ? appViewModel.start_job_block_reason : "Job status is unavailable."; color: window.palette.warning; font.pixelSize: 11; wrapMode: Text.Wrap }
                             SecondaryButton { objectName: "nextPart"; visible: window.guidedIndex === 6 && appViewModel && appViewModel.next_part_available; Layout.fillWidth: true; text: "Prepare next part"; onClicked: appViewModel.prepare_next_part() }
                             RowLayout { visible: appViewModel && appViewModel.expert_mode; Layout.fillWidth: true
                                 SecondaryButton { objectName: "spindleOn"; Layout.fillWidth: true; text: "Spindle on"; enabled: appViewModel && appViewModel.can_jog; onClicked: appViewModel.start_spindle(12000) }
@@ -2200,10 +2243,11 @@ ApplicationWindow {
                             Field { id: targetX; text: "0.00"; Layout.fillWidth: true; validator: DoubleValidator {} }
                             Label { text: "Y"; color: window.palette.muted }
                             Field { id: targetY; text: "0.00"; Layout.fillWidth: true; validator: DoubleValidator {} }
-                            Label { text: "Z"; color: window.palette.muted }
-                            Field { id: targetZ; text: "0.00"; Layout.fillWidth: true; validator: DoubleValidator {} }
+                            Label { text: "Z from home"; color: window.palette.muted }
+                            Field { id: targetZ; text: "0.00"; Layout.fillWidth: true; validator: DoubleValidator { top: 0 } }
                         }
-                        SecondaryButton { objectName: "moveSafely"; visible: machinePage.coordinatesExpanded; Layout.fillWidth: true; text: "Move safely"; enabled: appViewModel && appViewModel.can_jog; disabledReason: appViewModel ? appViewModel.move_action_block_reason : "Positioning status is unavailable."; onClicked: appViewModel.move_to(Number(targetX.text), Number(targetY.text), Number(targetZ.text), Number(jogFeedField.text)) }
+                        MutedLabel { visible: machinePage.coordinatesExpanded; text: "Z 0 is home height. Negative Z moves toward the stock."; Layout.fillWidth: true }
+                        SecondaryButton { objectName: "moveSafely"; visible: machinePage.coordinatesExpanded; Layout.fillWidth: true; text: "Move safely"; enabled: appViewModel && appViewModel.can_jog && targetX.acceptableInput && targetY.acceptableInput && targetZ.acceptableInput; disabledReason: appViewModel ? appViewModel.move_action_block_reason : "Positioning status is unavailable."; onClicked: appViewModel.move_to_from_home(Number(targetX.text), Number(targetY.text), Number(targetZ.text), Number(jogFeedField.text)) }
                         Label { objectName: "moveSafelyGateMessage"; visible: machinePage.coordinatesExpanded && appViewModel && !appViewModel.can_jog; Layout.fillWidth: true; text: appViewModel ? appViewModel.move_action_block_reason : "Positioning status is unavailable."; color: window.palette.warning; font.pixelSize: 11; wrapMode: Text.Wrap }
                         Divider {}
                         ColumnLayout { visible: window.guidedIndex === 3; Layout.fillWidth: true; spacing: 8
@@ -2224,7 +2268,7 @@ ApplicationWindow {
                                     }
                                 }
                             }
-                            Rectangle { objectName: "movableZWorkZeroCard"; visible: appViewModel && appViewModel.z_touch_plate_enabled; Layout.fillWidth: true; Layout.preferredHeight: 170; radius: 9; color: window.palette.raised; border.color: window.palette.divider; border.width: 1
+                            Rectangle { objectName: "movableZWorkZeroCard"; visible: appViewModel && appViewModel.z_touch_plate_enabled; Layout.fillWidth: true; Layout.preferredHeight: 207; radius: 9; color: window.palette.raised; border.color: window.palette.divider; border.width: 1
                                 ColumnLayout { anchors.fill: parent; anchors.margins: 10; spacing: 5
                                     RowLayout { Layout.fillWidth: true
                                         Label { text: "Movable Z touch plate"; color: window.palette.text; font.weight: Font.DemiBold }
@@ -2232,11 +2276,28 @@ ApplicationWindow {
                                         Label { text: window.workflowMethod("movable_z_plate").state; color: window.workflowMethod("movable_z_plate").available ? window.palette.success : window.palette.warning }
                                     }
                                     Label { text: window.workflowMethod("movable_z_plate").reason; color: window.palette.muted; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                                    SecondaryButton {
+                                        objectName: "returnWorkXYAtHome"
+                                        Layout.fillWidth: true
+                                        text: "Go to work XY zero at home height"
+                                        enabled: appViewModel && appViewModel.can_jog && appViewModel.reference_trusted && appViewModel.saved_work_zero_available
+                                        disabledReason: "Home the machine, set work XY zero, and wait for Idle."
+                                        onClicked: appViewModel.return_to_work_xy_at_home()
+                                    }
                                     Label { text: "Place a flat puck on the workpiece, attach the clip, and keep the spindle off. Remove the puck when the result dialog appears."; color: window.palette.warning; wrapMode: Text.Wrap; Layout.fillWidth: true }
                                     RowLayout { Layout.fillWidth: true
                                         PrimaryButton { objectName: "probeWorkZ"; Layout.fillWidth: true; text: "Probe work Z"; enabled: appViewModel !== null; Accessible.description: window.workflowMethod("movable_z_plate").reason; onClicked: appViewModel.probe_work_z() }
                                         SecondaryButton { objectName: "abortProbe"; visible: appViewModel && appViewModel.probe_active; Layout.fillWidth: true; text: "Abort probe"; onClicked: appViewModel.abort_probe() }
                                         SecondaryButton { objectName: "testProbeInput"; text: "Test input…"; onClicked: zProbeWizard.open() }
+                                    }
+                                    SecondaryButton {
+                                        text: "Confirm plate removal"
+                                        visible: appViewModel && appViewModel.z_touch_plate_status_text === "Remove the plate and clip"
+                                        Layout.fillWidth: true
+                                        onClicked: {
+                                            window.zProbeDismissedTransactionKey = ""
+                                            window.syncZProbeResultDialog()
+                                        }
                                     }
                                 }
                             }
@@ -2330,8 +2391,8 @@ ApplicationWindow {
                 ctx.fillStyle = "#1D2025"
                 ctx.fillRect(0, 0, width, height)
 
-                const faces = appViewModel ? appViewModel.step_isometric_faces : []
-                const paths = appViewModel ? appViewModel.step_isometric_paths : []
+                const faces = appViewModel ? JSON.parse(appViewModel.step_isometric_faces_json) : []
+                const paths = appViewModel ? JSON.parse(appViewModel.step_isometric_paths_json) : []
                 const stockWidth = appViewModel ? Number(appViewModel.preview_stock_width || appViewModel.step_suggested_stock_width || 0) : 0
                 const stockHeight = appViewModel ? Number(appViewModel.preview_stock_height || appViewModel.step_suggested_stock_height || 0) : 0
                 const stockThickness = appViewModel ? Number(appViewModel.step_isometric_stock_thickness || 0) : 0
@@ -2380,15 +2441,13 @@ ApplicationWindow {
                     ctx.setLineDash([])
                 }
 
-                const orderedFaces = Array.prototype.slice.call(faces)
-                orderedFaces.sort(function(a, b) {
-                    function average(face) {
-                        let total = 0, count = 0
-                        for (const loop of face.loops) for (const point of loop) { total += project(point)[1]; count++ }
-                        return count ? total / count : 0
-                    }
-                    return average(a) - average(b)
-                })
+                // Decode once to plain JS arrays; QVariant sequence access can
+                // otherwise reconvert the entire Python list on every comparison.
+                const orderedFaces = faces.map(function(face) {
+                    let total = 0, count = 0
+                    for (const loop of face.loops) for (const point of loop) { total += project(point)[1]; count++ }
+                    return { face: face, depth: count ? total / count : 0 }
+                }).sort(function(a, b) { return a.depth - b.depth }).map(function(item) { return item.face })
                 const fills = { surface: "#315A7F", ramp: "#2E6F9E", side: "#263A4D", feature: "#5B4A36", bottom: "#202B36" }
                 for (const face of orderedFaces) {
                     ctx.beginPath()
@@ -2427,10 +2486,10 @@ ApplicationWindow {
                 ctx.beginPath(); ctx.arc(zero[0], zero[1], 5, 0, Math.PI * 2); ctx.fill()
             }
         }
-        Connections { target: appViewModel; function onPreview_changed() { isoCanvas.requestPaint() } function onState_changed() { if (!appViewModel || appViewModel.preview_strokes.length === 0) isoCanvas.requestPaint() } }
+        Connections { target: appViewModel; function onPreview_changed() { isoCanvas.requestPaint() } function onState_changed() { if (!appViewModel || appViewModel.preview_stroke_count === 0) isoCanvas.requestPaint() } }
         Row { anchors.left: parent.left; anchors.top: parent.top; anchors.margins: 14; spacing: 8
             Pill { label: parent.parent.modeLabel; tone: window.palette.accent }
-            Pill { visible: appViewModel && appViewModel.step_isometric_paths.length > 0; label: "Validated proposal"; tone: window.palette.success }
+            Pill { visible: appViewModel && appViewModel.step_isometric_path_count > 0; label: "Validated proposal"; tone: window.palette.success }
         }
         Row { anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 14; spacing: 14
             Label { text: "● Work zero"; color: window.palette.success; font.pixelSize: 11 }
@@ -2442,6 +2501,8 @@ ApplicationWindow {
 
     component ToolpathCanvas: Item {
         id: toolpathCanvas
+        clip: true
+        property real zoomFactor: 1
         property string modeLabel: "PREVIEW"
         property bool showJob: false
         property bool showCurrentLayer: true
@@ -2453,10 +2514,14 @@ ApplicationWindow {
         property real selectedY: 0
         property real selectedZ: 0
         property bool targetSelected: false
+        onShowCurrentLayerChanged: if (jobExecutionOverlay) jobExecutionOverlay.requestPaint()
+        onShowCuttingPathChanged: if (canvas) canvas.requestPaint()
+        onShowRapidPathsChanged: if (canvas) canvas.requestPaint()
 
         Rectangle { anchors.fill: parent; radius: 9; color: "#1D2025"; border.color: window.palette.divider; border.width: 1 }
         Canvas {
             id: canvas
+            scale: toolpathCanvas.showJob ? toolpathCanvas.zoomFactor : 1
             anchors.fill: parent
             anchors.margins: 20
             onPaint: {
@@ -2481,10 +2546,10 @@ ApplicationWindow {
                     ctx.lineWidth = 2
                     ctx.strokeRect(inset, inset, width - inset * 2, height - inset * 2)
                 }
-                if (appViewModel && appViewModel.preview_strokes.length > 0) {
+                if (appViewModel && appViewModel.preview_stroke_count > 0) {
                     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
-                    const modelStrokes = appViewModel.preview_model_strokes || []
-                    const allStrokes = modelStrokes.concat(appViewModel.preview_strokes)
+                    const modelStrokes = JSON.parse(appViewModel.preview_model_strokes_json) || []
+                    const allStrokes = modelStrokes.concat(JSON.parse(appViewModel.preview_strokes_json))
                     for (const stroke of allStrokes) for (const point of stroke) {
                         minX = Math.min(minX, point[0]); minY = Math.min(minY, point[1]); maxX = Math.max(maxX, point[0]); maxY = Math.max(maxY, point[1])
                     }
@@ -2513,7 +2578,7 @@ ApplicationWindow {
                     ctx.setLineDash([])
                     ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"
                     const splitJobPaths = toolpathCanvas.showJob && appViewModel.preview_path_layers_available
-                    const cuttingStrokes = splitJobPaths ? appViewModel.preview_cutting_strokes : appViewModel.preview_strokes
+                    const cuttingStrokes = splitJobPaths ? JSON.parse(appViewModel.preview_cutting_strokes_json) : JSON.parse(appViewModel.preview_strokes_json)
                     if (!toolpathCanvas.showJob || toolpathCanvas.showCuttingPath) {
                         ctx.strokeStyle = "#168BFF"
                         for (const stroke of cuttingStrokes) {
@@ -2525,7 +2590,7 @@ ApplicationWindow {
                     }
                     if (splitJobPaths && toolpathCanvas.showRapidPaths) {
                         ctx.strokeStyle = "#F2B84B"
-                        for (const stroke of appViewModel.preview_rapid_strokes) {
+                        for (const stroke of JSON.parse(appViewModel.preview_rapid_strokes_json)) {
                             if (!stroke.length) continue
                             ctx.beginPath(); ctx.moveTo(offsetX + stroke[0][0] * scale, offsetY - stroke[0][1] * scale)
                             for (let index = 1; index < stroke.length; index++) ctx.lineTo(offsetX + stroke[index][0] * scale, offsetY - stroke[index][1] * scale)
@@ -2541,8 +2606,10 @@ ApplicationWindow {
         }
         Image {
             id: largeJobRasterPreview
+            scale: toolpathCanvas.showJob ? toolpathCanvas.zoomFactor : 1
             objectName: "largeJobRasterPreview"
             visible: !toolpathCanvas.showEnvelope && appViewModel && appViewModel.preview_image_url.length > 0
+                     && (!toolpathCanvas.showJob || toolpathCanvas.showCuttingPath)
                      && (!toolpathCanvas.showJob || !appViewModel.preview_path_layers_available)
             anchors.fill: canvas
             source: appViewModel ? appViewModel.preview_image_url : ""
@@ -2553,6 +2620,7 @@ ApplicationWindow {
         }
         Image {
             id: largeJobRapidRasterPreview
+            scale: toolpathCanvas.zoomFactor
             objectName: "largeJobRapidRasterPreview"
             visible: !toolpathCanvas.showEnvelope && toolpathCanvas.showJob && toolpathCanvas.showRapidPaths
                      && appViewModel && appViewModel.preview_path_layers_available
@@ -2563,6 +2631,7 @@ ApplicationWindow {
         }
         Image {
             id: largeJobCuttingRasterPreview
+            scale: toolpathCanvas.zoomFactor
             objectName: "largeJobCuttingRasterPreview"
             visible: !toolpathCanvas.showEnvelope && toolpathCanvas.showJob && toolpathCanvas.showCuttingPath
                      && appViewModel && appViewModel.preview_path_layers_available
@@ -2573,6 +2642,7 @@ ApplicationWindow {
         }
         Canvas {
             id: jobExecutionOverlay
+            scale: toolpathCanvas.zoomFactor
             anchors.fill: canvas
             visible: toolpathCanvas.showJob && appViewModel
             onPaint: {
@@ -2713,7 +2783,7 @@ ApplicationWindow {
         Connections { target: appViewModel; function onPreview_changed() { canvas.requestPaint() } function onState_changed() { canvas.requestPaint() } function onPosition_changed() { canvas.requestPaint() } }
         Label {
             objectName: "toolpathUnavailableNotice"
-            visible: !toolpathCanvas.showEnvelope && (toolpathCanvas.showJob || toolpathCanvas.modeLabel === "PREPARE") && (!appViewModel || (appViewModel.preview_strokes.length === 0 && appViewModel.preview_image_url.length === 0))
+            visible: !toolpathCanvas.showEnvelope && (toolpathCanvas.showJob || toolpathCanvas.modeLabel === "PREPARE") && (!appViewModel || (appViewModel.preview_stroke_count === 0 && appViewModel.preview_image_url.length === 0))
             anchors.centerIn: parent
             width: Math.min(parent.width - 48, 360)
             text: appViewModel && appViewModel.job_file !== "No G-code loaded" ? "Job loaded · preview unavailable\nReview the job's separate toolpath evidence." : "No toolpath preview\nLoad or create a job to begin."
@@ -2725,8 +2795,6 @@ ApplicationWindow {
             Pill { label: parent.parent.modeLabel; tone: window.palette.accent }
             Pill { visible: parent.parent.showEnvelope; label: "Virtual envelope"; tone: window.palette.warning }
             Pill { visible: !parent.parent.showEnvelope && appViewModel && appViewModel.preview_image_url.length > 0 && !(parent.parent.showJob && appViewModel.preview_path_layers_available); label: "All moves · raster"; tone: window.palette.accent }
-            Pill { visible: !parent.parent.showEnvelope && parent.parent.showJob && appViewModel && appViewModel.preview_path_layers_available; label: "Separate cutting + rapid paths"; tone: window.palette.accent }
-            Pill { visible: parent.parent.showJob && parent.parent.showCurrentLayer && appViewModel && appViewModel.program_execution_layer["state"] === "cutting_layer"; label: "Green · current cutting layer"; tone: window.palette.success }
         }
         Label {
             objectName: "largeJobRasterPreviewNote"
@@ -2741,17 +2809,12 @@ ApplicationWindow {
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignRight
         }
-        Column { anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 14; spacing: 6
-            Repeater { model: ["Fit", "+", "−", "Top"]
-                delegate: SecondaryButton { width: 52; padding: 5; text: modelData; onClicked: appViewModel.show_preview_notice(text + " view") }
-            }
-        }
         Row { anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.margins: 14; spacing: 15
             Label { text: "● Work zero"; color: window.palette.success; font.pixelSize: 11 }
             Label { visible: !appViewModel || appViewModel.preview_stock_width <= 0; text: "— Travel envelope"; color: window.palette.muted; font.pixelSize: 11 }
             Label { visible: appViewModel && appViewModel.preview_stock_width > 0; text: "— Physical stock"; color: window.palette.muted; font.pixelSize: 11 }
-            Label { visible: !parent.parent.showJob || parent.parent.showCuttingPath; text: "— Cutting path"; color: window.palette.accent; font.pixelSize: 11 }
-            Label { visible: (!parent.parent.showJob || parent.parent.showRapidPaths) && appViewModel && (appViewModel.preview_rapid_strokes.length > 0 || appViewModel.preview_rapid_image_url.length > 0); text: "— Rapid move"; color: "#F2B84B"; font.pixelSize: 11 }
+            Label { visible: !toolpathCanvas.showJob; text: "— Cutting path"; color: window.palette.accent; font.pixelSize: 11 }
+            Label { visible: !toolpathCanvas.showJob && appViewModel && (appViewModel.preview_rapid_stroke_count > 0 || appViewModel.preview_rapid_image_url.length > 0); text: "— Rapid move"; color: "#F2B84B"; font.pixelSize: 11 }
         }
     }
 

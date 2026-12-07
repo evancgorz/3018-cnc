@@ -1,0 +1,15 @@
+{
+  "all_six_stage_checks_pass": true,
+  "batch_region_identity_preserved": true,
+  "flat_only_hole_and_profile": true,
+  "flat_max_stepdown_verified_mm": 0.35,
+  "max_depths_mm": [
+    -0.3,
+    -0.6,
+    -0.6,
+    -0.3,
+    -3.6,
+    -3.599999
+  ],
+  "preview_report_sha256": "38000975497da8105bae62b2993c4a6954c48ee6dd504398d73d6dd9fb887aec"
+}

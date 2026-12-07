@@ -1,0 +1,39 @@
+{
+  "job": {
+    "state": "running",
+    "completed": 13,
+    "total": 851,
+    "error": "",
+    "estimated_seconds": 2567.0563685781385,
+    "elapsed_seconds": 21.573306500009494,
+    "remaining_seconds": 1884.6433236127239
+  },
+  "job_active": true,
+  "status": {
+    "state": "Run",
+    "machine_position": {
+      "x": 78.439,
+      "y": 137.652,
+      "z": -22.425
+    },
+    "work_position": null,
+    "work_offset": null,
+    "feed": 90.0,
+    "spindle": 1000.0,
+    "pins": "",
+    "fields": {
+      "MPos": "78.439,137.652,-22.425",
+      "Bf": "0,128",
+      "FS": "90,1000"
+    }
+  },
+  "status_fresh": true,
+  "automatic_continuation": {
+    "state": "armed",
+    "message": "Automatic continuation enabled for this job and saved work zero",
+    "enabled": true,
+    "enabled_by_default": true,
+    "attempts": 0,
+    "restart_requires_reenable": false
+  }
+}

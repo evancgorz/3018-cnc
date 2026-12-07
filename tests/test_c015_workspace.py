@@ -164,16 +164,9 @@ def test_backend_auto_connection_does_not_guess_multiple_new_com_ports() -> None
         ConnectionSettings("192.168.4.20", 23, "USB serial", "COM-stale"),
         ["COM10", "COM11"],
     )
-    assert outcome.accepted and service.wifi_connecting
-    deadline = time.monotonic() + 1.0
-    result = None
-    while time.monotonic() < deadline and result is None:
-        result = service.poll_wifi()
-        if result is None:
-            time.sleep(0.01)
-    assert result is not None and not result.accepted
+    assert not outcome.accepted and not service.wifi_connecting
     assert not usb.connected
-    assert "Automatic connection failed" in result.message
+    assert "multiple discovered COM endpoints" in outcome.message
 
 
 def test_qml_groups_operator_steps_and_keeps_utilities(qapp, tmp_path) -> None:

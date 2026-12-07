@@ -1,0 +1,28 @@
+{
+  "sampling_mm": 0.1,
+  "left_eye_support_depths_mm": {
+    "left lower lid": {
+      "deepest_sample_mm": 0.1,
+      "median_depth_mm": 0.1
+    },
+    "left upper lid": {
+      "deepest_sample_mm": 0.1,
+      "median_depth_mm": 0.1
+    },
+    "left catchlight": {
+      "deepest_sample_mm": 0.1,
+      "median_depth_mm": 0.1
+    }
+  },
+  "main_depth_mm": 0.3,
+  "tab_core_retention_mm": [
+    1.25,
+    1.25,
+    1.25,
+    1.25
+  ],
+  "same_flat_bit_paths_as_previous_copy": true,
+  "estimated_engraving_minutes": 329.4920261793783,
+  "estimated_flat_bit_minutes": 43.32138302034541,
+  "preview_report_sha256": "4ec7b1c3b0e556675681791da60def11be58e9aa0a63c755fd1b2c15dd0d01d5"
+}

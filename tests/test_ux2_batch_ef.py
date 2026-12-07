@@ -140,7 +140,7 @@ def test_e5_public_twin_reference_and_zero_routes(
                 "wco": repr(controller.work_offset),
             })
         assert controller.work_zero_confirmed
-        assert view_model.guided_step == 4
+        assert view_model.guided_step == 3
         mark("expected_outcome_observed", {
             "expected": "trusted reference and all three fresh WCO acknowledgements",
             "observed": "trusted reference and all three fresh WCO acknowledgements",

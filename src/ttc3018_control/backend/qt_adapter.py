@@ -8,6 +8,7 @@ machine-affecting operation through the finite backend action registry.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from copy import deepcopy
 import queue
 from pathlib import Path
 from types import SimpleNamespace
@@ -22,7 +23,7 @@ from ..connection_settings import ConnectionSettings
 from ..gcode import Bounds, GCodeError, GCodeProgram, Point, Segment
 from ..grbl import GrblStatus, Position
 from ..machine_config import MachineDefinition, ProbeKind
-from ..machine_state import MachineProfile
+from ..machine_state import MachineProfile, check_job_bounds
 from ..simulation.settings import SimulationSettings
 from .client import BackendRequestRejected, BackendUnavailable
 from .contracts import BackendEvent
@@ -90,6 +91,7 @@ class BackendApplicationAdapter:
         self.tool_setting = _Service()
         self.fixtures = _Service()
         self._program: GCodeProgram | None = None
+        self._program_payload: dict[str, Any] | None = None
         self._program_provenance: dict[str, Any] = {}
         self._refresh()
 
@@ -141,7 +143,15 @@ class BackendApplicationAdapter:
             preferred_transport=str(connection.get("preferred_transport", mode or "USB serial")),
             usb_port=str(connection.get("usb_port", "")),
         )
-        self._program = self._program_from_snapshot(self._snapshot.get("program_detail"))
+        detail = self._snapshot.get("program_detail")
+        # Job geometry is immutable between loads. Progress/overlay refreshes
+        # must not recreate thousands of commands and invalidate UI caches.
+        payload = ({key: value for key, value in detail.items()
+                    if key not in {"preview", "execution_layer"}}
+                   if isinstance(detail, dict) else None)
+        if payload != self._program_payload:
+            self._program = self._program_from_snapshot(payload)
+            self._program_payload = deepcopy(payload)
         provenance = self._snapshot.get("program_provenance", {})
         self._program_provenance = dict(provenance) if isinstance(provenance, dict) else {}
         program_detail = self._snapshot.get("program_detail", {})
@@ -228,7 +238,7 @@ class BackendApplicationAdapter:
 
     def poll_backend(self) -> tuple[BackendEvent, ...]:
         now = time.monotonic()
-        if self.backend_unavailable and now < self._retry_after:
+        if now < self._retry_after:
             return ()
         try:
             if self.backend_unavailable:
@@ -241,8 +251,7 @@ class BackendApplicationAdapter:
             if events:
                 self._event_sequence = max(event.sequence for event in events)
             self._refresh()
-            self.backend_unavailable = False
-            self._retry_after = 0.0
+            self._retry_after = now + 1.0 if self.backend_unavailable else 0.0
             for event in events:
                 self._events.put(event)
             if events:
@@ -251,10 +260,6 @@ class BackendApplicationAdapter:
         except (BackendUnavailable, OSError, ValueError, TypeError):
             self._retry_after = now + 1.0
             self._refresh()
-            self.backend_unavailable = True
-            if not self._backend_error:
-                self._backend_error = "Backend event polling failed"
-            self._snapshot["backend_error"] = self._backend_error
             return ()
 
     def transport_events(self): return self._events
@@ -559,7 +564,9 @@ class BackendApplicationAdapter:
     @property
     def simulation_plate_record(self): return None
 
-    def connect_usb(self, port): return self._invoke_connection("connect-usb", default_mode=ConnectionMode.USB, port=port)
+    def connect_usb(self, port, *, job_mode=False):
+        options = {"job_mode": True} if job_mode else {}
+        return self._invoke_connection("connect-usb", default_mode=ConnectionMode.USB, port=port, **options)
     def begin_wifi(self, host, port): return self._invoke_connection("connect-wifi", default_mode=ConnectionMode.WIFI, host=host, port=port)
     def auto_connect_saved(self): return self._invoke_connection("auto-connect")
     def connect_simulation(self): return self._invoke_connection("connect-simulation", default_mode=ConnectionMode.SIMULATION)
@@ -585,11 +592,16 @@ class BackendApplicationAdapter:
         return self._invoke("move-to", x=target.x, y=target.y, z=target.z, feed=feed)
     def return_to_reference(self, feed=500.0): return self._invoke("return-reference", feed=feed)
     def return_to_work_zero(self, feed=500.0): return self._invoke("return-work-zero", feed=feed)
+    def return_to_work_xy_at_home(self, feed=500.0): return self._invoke("return-work-xy-at-home", feed=feed)
+    @property
+    def job_queue(self): return dict(self._snapshot.get("job_queue", {}))
+    def cancel_job_queue(self): return self._invoke_ungated("cancel-job-queue")
     def set_work_zero(self, axes): return self._invoke("work-zero", axes=axes)
     def start_spindle(self, rpm): return self._invoke("spindle-start", rpm=rpm)
     def stop_spindle(self): return self._invoke("spindle-stop")
     def continue_to_home(self): return self._invoke("continue-to-home")
     def cancel_recovery(self): return self._invoke_ungated("cancel-recovery")
+    def set_automatic_continuation(self, enabled): return self._invoke("automatic-continuation", enabled=enabled)
     def pause_job(self): return self._invoke("pause-job")
     def resume_job(self): return self._invoke("resume-job")
     def abort_job(self, reason="Aborted by operator"): return self._invoke("abort-job", reason=reason)
@@ -612,11 +624,16 @@ class BackendApplicationAdapter:
             return ActionOutcome(False, "No current Z-probe result is available to continue")
         return self._invoke_ungated("touch-continue-to-surface", transaction_id=observed_transaction)
     def preflight(self):
-        try:
-            result = self._invoke_result("preflight")
-            return bool(result.get("fits", result.get("accepted", False))), str(result.get("message", ""))
-        except (BackendUnavailable, BackendRequestRejected, OSError, ValueError, TypeError) as exc:
-            return False, str(exc)
+        # Display geometry checks from one coherent snapshot, without a network
+        # round trip on every status update. The backend rechecks on start.
+        if self.program is None:
+            return False, "Load a validated G-code program first."
+        if not self.reference_trusted or self.session.envelope.reference is None:
+            return False, "Home the machine to establish its trusted reference first."
+        if self.work_offset is None:
+            return False, "A fresh GRBL work-offset report is required."
+        return check_job_bounds(self.program.bounds.minimum, self.program.bounds.maximum,
+                                self.work_offset, self.session.envelope.reference, self.profile)
     def authorize_job_start(self, **kwargs):
         try:
             result = self._invoke_result("authorize-job-start", **kwargs)

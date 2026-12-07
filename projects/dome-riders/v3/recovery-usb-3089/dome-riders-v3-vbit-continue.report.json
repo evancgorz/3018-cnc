@@ -1,0 +1,89 @@
+{
+  "filename": "dome-riders-v3-vbit-continue.nc",
+  "programSha256": "461fbfb9f676b7d5a66a27ce784d01d6c771baace3d6c6fe071181d78f5467c5",
+  "releaseStatus": "Approved design continuation. Complete physical preflight before start.",
+  "tool": {
+    "type": "30-degree V-bit, 0.1 mm tip, 3.175 mm shank"
+  },
+  "geometry": {
+    "stock": {
+      "width": 152.4,
+      "height": 203.2,
+      "thickness": 3.25
+    },
+    "origin": "Lower-left corner of operator-confirmed clear area; Z zero at stock top"
+  },
+  "preview_report_sha256": "27d81c9037b3d8d6ad9bbce3fe3ce085e851836c2d6e85d6ade5d8ad18fb253f",
+  "physical_preflight_required": [
+    "Verify current stock, flatness and tool Z at setup",
+    "Confirm the complete design fits the clamped clear area",
+    "Complete Pine physical preflight before starting each tool job"
+  ],
+  "pending_review": [],
+  "operations": [
+    "Continuous external ring, retained full-height rim",
+    "V-bit airplane at 0.60 mm",
+    "V-bit visible boundaries and fine artwork at 0.60 mm",
+    "V-bit shallow detail at 0.30 mm"
+  ],
+  "motion": {
+    "commands": 79217,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -0.6
+      },
+      "max": {
+        "x": 101.49998308701967,
+        "y": 101.50998299244296,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 14917.69799144858,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 44740.94169532026,
+    "feed_distance_mm": 50228.935925829115,
+    "plunge_distance_mm": 5484.650000000045,
+    "rapid_distance_mm": 11453.63282325779,
+    "rapid_xy_distance_mm": 5962.33282325794,
+    "rapid_z_distance_mm": 5491.300000000045,
+    "rapid_segments": 4950,
+    "retract_count": 1624,
+    "nonzero_cut_segments": 602236,
+    "median_cut_segment_mm": 0.03659727461185932,
+    "p95_cut_segment_mm": 0.12136965945301559,
+    "cut_segments_at_most_0_1mm": 562151,
+    "cut_segments_at_most_0_1mm_percent": 93.34397146633546,
+    "cut_segments_at_most_0_25mm": 589100,
+    "cut_segments_at_most_0_25mm_percent": 97.81879528955426,
+    "cut_junctions": 600227,
+    "cut_junctions_at_least_90_degrees": 6434,
+    "cut_junctions_at_least_90_degrees_percent": 1.0719277873204638,
+    "cut_junctions_at_least_135_degrees": 1964,
+    "cut_junctions_at_least_135_degrees_percent": 0.32720953905772315,
+    "retracts_per_1000_commands": 20.5006501129808
+  },
+  "preview_motion_match": true,
+  "bounds": {
+    "minimum": [
+      0.0,
+      0.0,
+      -0.6
+    ],
+    "maximum": [
+      101.49998308701967,
+      101.50998299244296,
+      3.0
+    ]
+  },
+  "completion_parking": "Updated Pine backend parks Z first then XY at configured machine home; manual relaunch required",
+  "recovery": {
+    "previous_source_sha256": "38e87be960ff9373742e2ece5170f430dfe04194c7caca522bf515b994420a09",
+    "accepted_commands": 119,
+    "source_command_zero_based": 4,
+    "preamble_commands": 4,
+    "original_tail_exact": true,
+    "rewind_commands_minimum": 32
+  }
+}

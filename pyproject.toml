@@ -14,7 +14,7 @@ pine-cnc = "ttc3018_control.qt.main:main"
 pine-backend = "ttc3018_control.backend.main:main"
 pine-cli = "ttc3018_control.backend.cli:main"
 pine-migrate-data = "ttc3018_control.backend.data_migration:main"
-pine-cam = "ttc3018_control.cam.build:main"
+pine-cam = "ttc3018_control.cam.freecad:main"
 pine-cam-worker = "ttc3018_control.cam.worker:main"
 
 [tool.pytest.ini_options]

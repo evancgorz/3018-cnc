@@ -1,0 +1,59 @@
+{
+  "filename": "01-paisley-v-bit.nc",
+  "programSha256": "10ed70ac2d0dd508c9d64beb261f552b5659fa2122fa408c584335106228bcf0",
+  "releaseStatus": "Approved design. Complete Pine physical preflight.",
+  "tool": {
+    "type": "30-degree V-bit, 0.1 mm tip"
+  },
+  "workOrigin": "XY lower-left stock corner. Z0 at stock top for each cutter.",
+  "stock_mm": [
+    203.2,
+    152.4,
+    3.25
+  ],
+  "operations": [
+    "Fine V-bit engraving"
+  ],
+  "preview_report_sha256": "50fa3bea7f65b014d77f27ac4aa4be04a6f312f567f9bd4b7959e0ada47b69c3",
+  "posting_report_sha256": "c39bffeab03085b83c7f92d96f29a830cba87fd5a99fa00dfd2efc5be3b043be",
+  "preview_motion_match": true,
+  "motion": {
+    "commands": 5200,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -0.55
+      },
+      "max": {
+        "x": 86.44312387551574,
+        "y": 113.82311715724217,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 1433.8089738776255,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 4451.399391637184,
+    "feed_distance_mm": 4892.487823235777,
+    "plunge_distance_mm": 440.0499999999983,
+    "rapid_distance_mm": 1558.045096298607,
+    "rapid_xy_distance_mm": 1112.5450962986088,
+    "rapid_z_distance_mm": 445.5000000000005,
+    "rapid_segments": 391,
+    "retract_count": 129,
+    "nonzero_cut_segments": 54467,
+    "median_cut_segment_mm": 0.020571765939665945,
+    "p95_cut_segment_mm": 0.39494909378540943,
+    "cut_segments_at_most_0_1mm": 40903,
+    "cut_segments_at_most_0_1mm_percent": 75.09684763251143,
+    "cut_segments_at_most_0_25mm": 48422,
+    "cut_segments_at_most_0_25mm_percent": 88.90153671030166,
+    "cut_junctions": 54067,
+    "cut_junctions_at_least_90_degrees": 1022,
+    "cut_junctions_at_least_90_degrees_percent": 1.890247285775057,
+    "cut_junctions_at_least_135_degrees": 485,
+    "cut_junctions_at_least_135_degrees_percent": 0.8970351600791611,
+    "retracts_per_1000_commands": 24.807692307692307
+  },
+  "pending_review": []
+}

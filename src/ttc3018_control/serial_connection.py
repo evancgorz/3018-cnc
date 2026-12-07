@@ -73,6 +73,20 @@ class GrblConnection:
         time.sleep(0.3)
         self.send_realtime(b"?")
 
+    def reset_controller(self) -> None:
+        """Pulse ESP32 EN through RTS, keeping BOOT/DTR released."""
+        endpoint = self._serial
+        if endpoint is None or not endpoint.is_open:
+            raise RuntimeError("Not connected")
+        with self._write_lock:
+            endpoint.dtr = False
+            try:
+                endpoint.rts = True
+                time.sleep(0.1)
+            finally:
+                endpoint.rts = False
+        self._emit("system", "USB controller hardware reset requested")
+
     def disconnect(self) -> None:
         self._stop.set()
         endpoint = self._serial

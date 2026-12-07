@@ -1,0 +1,9 @@
+Generating stage 1: Experimental V-bit cutout and hole edge scoring
+Generating stage 2: Entire airplane V-bit clearing
+Generating stage 3: Variable-depth V-bit airplane fine detail
+Generating stage 4: Existing fine details with V-bit
+Generating stage 5: Flat-bit fill with 0.10 mm wall allowance
+Generating stage 6: Flat-bit fill finish
+Generating stage 7: Hanger hole
+Generating stage 8: Tabbed profile roughing, 0.15 mm allowance
+Generating stage 9: Tabbed profile finishing

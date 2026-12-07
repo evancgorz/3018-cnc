@@ -33,6 +33,7 @@ def test_estimate_includes_dwell_and_cutting_fallback() -> None:
     program = parse_gcode("G21 G90\nG1 X60\nG4 P2\nG1 Y60")
 
     assert program.estimated_seconds == pytest.approx(60 / 300 * 60 + 2 + 60 / 300 * 60)
+    assert program.nominal_seconds_by_command == pytest.approx((0, 0, 12, 14, 26))
 
 
 def test_arc_estimate_is_finite_and_positive() -> None:

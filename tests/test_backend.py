@@ -37,6 +37,17 @@ class _ConnectedTransport:
         return ()
 
 
+def test_start_validates_recovery_before_streaming_can_block_status_polling():
+    from types import SimpleNamespace as NS
+    from ttc3018_control.backend.dispatcher import ActionDispatcher
+    order = []
+    app = NS(start_authorized_job=lambda token: order.append("start") or NS(accepted=True))
+    auto = NS(arm_started_job=lambda current: order.append("validate"))
+    dispatcher = ActionDispatcher(NS(application=app, _automatic_continuation=auto))
+    assert dispatcher._action_start_job({"token": "approved"}).accepted
+    assert order == ["validate", "start"]
+
+
 def _server(tmp_path: Path, *, poll: bool = False):
     runtime = BackendRuntime(tmp_path)
     server = BackendServer(runtime)
@@ -60,7 +71,65 @@ def test_backend_snapshot_exposes_job_timing(tmp_path: Path) -> None:
     job = runtime.poll_once()["job"]
     assert job["estimated_seconds"] == pytest.approx(60)
     assert job["elapsed_seconds"] == 0
-    assert job["remaining_seconds"] == pytest.approx(60)
+    assert job["remaining_seconds"] is None
+
+
+def test_same_tool_queue_waits_for_rehome_and_fresh_entry_status(tmp_path):
+    from types import SimpleNamespace as NS
+    from ttc3018_control.backend.job_queue import JobQueue
+    from ttc3018_control.gcode import load_gcode
+    from ttc3018_control.grbl import Position
+    from ttc3018_control.machine_config import MachineProfile
+
+    paths = [tmp_path / name for name in ("fill.nc", "profile.nc")]
+    for path in paths:
+        path.write_text("G21 G90 G17 G94 G54\nG0 Z3\nG0 X5 Y5\nG1 Z-1 F30\nG0 Z3\nM5\nM2\n")
+    calls = []
+    idle = lambda: NS(state="Idle", spindle=0)
+    app = NS(connected=True, status_fresh=True, status=idle(), job_active=False,
+             motion_busy=False, homing=NS(active=False, state=NS(value="complete")),
+             manual_pending_acks=0, reference_trusted=True, work_zero_confirmed=True,
+             work_offset=Position(10, 10, 10), machine_id="test",
+             session=NS(envelope=NS(reference=Position(0, 0, 0)),
+                        profile=MachineProfile(travel_x=100, travel_y=100, travel_z=40, safe_z=30)))
+    def accept(name, value=None):
+        calls.append((name, value))
+        return NS(accepted=True, token="job")
+    def load(path):
+        app.program = load_gcode(path)
+        return app.program
+    app.move_to = lambda target: accept("move", target)
+    app.home_machine = lambda: accept("home")
+    app.load_program = load
+    app.authorize_job_start = lambda **kwargs: accept("authorize")
+    app.start_authorized_job = lambda token: accept("start", token)
+    runtime = NS(application=app, safety_input_blocks_motion=False)
+    queue = JobQueue(lambda: 0)
+    queue.arm(app, paths)
+    queue.poll(runtime)
+    assert calls == [("move", Position(15, 15, 13))]
+    queue.poll(runtime)
+    assert queue.state == "positioning"
+    app.virtual_position = Position(15, 15, 13)
+    app.status = idle()
+    queue.poll(runtime)
+    assert queue.state == "running"
+    app.job_state = "complete"
+    queue.poll(runtime)
+    assert queue.state == "homing"
+    assert calls[-1] == ("home", None)
+    app.homing.active = True
+    app.status = idle()
+    queue.poll(runtime)
+    assert queue.state == "homing"
+    app.homing.active = False
+    queue.poll(runtime)
+    assert queue.state == "positioning"
+    app.status = idle()
+    queue.poll(runtime)
+    assert queue.state == "running"
+    queue.poll(runtime)
+    assert queue.state == "complete"
 
 
 def test_backend_persists_hash_bound_recovery_context_without_resume_cursor(tmp_path: Path) -> None:
@@ -175,6 +244,29 @@ def test_large_program_snapshot_exposes_bounded_current_cutting_layer(tmp_path: 
     assert layer["z"] == pytest.approx(-0.6)
     assert layer["source_segment_count"] == 2
     assert len(layer["strokes"]) == 1
+
+
+def test_execution_layer_reuses_scan_at_same_depth_and_invalidates_new_job(tmp_path):
+    class Counted(tuple):
+        scans = 0
+        def __iter__(self):
+            self.scans += 1
+            return super().__iter__()
+    runtime = BackendRuntime(tmp_path)
+    program = runtime.application.job.load_generated("G21 G90\nG1 Z-0.6 F60\nG1 X1 F300\n", "first.nc")
+    runtime.application.job.streamer.state = "running"
+    runtime.application.status = GrblStatus("Run", Position(1,0,-.6), Position(1,0,-.6), Position(0,0,0),300,1000)
+    segments = Counted(program.segments)
+    first = runtime._execution_layer_snapshot(program, segments)
+    assert runtime._execution_layer_snapshot(program, segments) == first
+    assert segments.scans == 1
+    runtime.application.status = GrblStatus("Run", Position(1,0,-.61), Position(1,0,-.61), Position(0,0,0),300,1000)
+    assert runtime._execution_layer_snapshot(program, segments)["z"] == -.61
+    assert segments.scans == 2
+    runtime.application.job.streamer.state = "idle"
+    other = runtime.application.job.load_generated("G21 G90\nG1 Z-0.61 F60\nG1 X2 F300\n", "second.nc")
+    runtime.application.job.streamer.state = "running"
+    assert runtime._execution_layer_snapshot(other, other.segments)["source_segment_count"] == 1
 
 
 def test_runtime_snapshot_exposes_saved_work_zero_after_backend_restart(tmp_path: Path) -> None:

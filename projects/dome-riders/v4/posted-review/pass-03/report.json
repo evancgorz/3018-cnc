@@ -1,0 +1,62 @@
+{
+  "programSha256": "61c8fd05c9f9e611065087bdc77c8452eb4fa07849864669578e7d5fba0964e3",
+  "releaseStatus": "Review candidate. Machining approval pending.",
+  "pending_review": [
+    "Approve exact V4 native-path preview before machining",
+    "Verify current stock, flatness and tool Z at setup"
+  ],
+  "bundle": "V-bit visible boundaries and fine artwork at 0.60 mm",
+  "preview_report_sha256": "38000975497da8105bae62b2993c4a6954c48ee6dd504398d73d6dd9fb887aec",
+  "tool": {
+    "type": "V-bit"
+  },
+  "workOrigin": "Lower-left corner of operator-confirmed clear area; Z zero at stock top",
+  "freecad_version": [
+    "1",
+    "1",
+    "4",
+    "20260928 (Git shallow)",
+    "Unknown",
+    "2026/09/28 13:46:34",
+    "(HEAD detached at 4fd3bf320)",
+    "4fd3bf320d9566a27e60069fc8387448aaa3a094"
+  ],
+  "motion": {
+    "commands": 44700,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -0.6
+      },
+      "max": {
+        "x": 96.366923,
+        "y": 96.2199999,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 7220.5551210384565,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 21541.292136250908,
+    "feed_distance_mm": 24158.290000497396,
+    "plunge_distance_mm": 2616.8999999999864,
+    "rapid_distance_mm": 5212.134397205655,
+    "rapid_xy_distance_mm": 2591.734397205641,
+    "rapid_z_distance_mm": 2620.399999999986,
+    "rapid_segments": 2293,
+    "retract_count": 761,
+    "nonzero_cut_segments": 318691,
+    "median_cut_segment_mm": 0.04267194092129816,
+    "p95_cut_segment_mm": 0.11310576036097769,
+    "cut_segments_at_most_0_1mm": 296547,
+    "cut_segments_at_most_0_1mm_percent": 93.05157660555209,
+    "cut_segments_at_most_0_25mm": 312810,
+    "cut_segments_at_most_0_25mm_percent": 98.1546388194207,
+    "cut_junctions": 317772,
+    "cut_junctions_at_least_90_degrees": 4275,
+    "cut_junctions_at_least_90_degrees_percent": 1.3453041803557269,
+    "cut_junctions_at_least_135_degrees": 1364,
+    "cut_junctions_at_least_135_degrees_percent": 0.42923857356847045,
+    "retracts_per_1000_commands": 17.024608501118568
+  }
+}
