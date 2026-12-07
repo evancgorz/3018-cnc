@@ -1,0 +1,39 @@
+{
+  "status": "offline check at the programmed tab centers",
+  "native_paths_sha256": "cdb09b2cefde3d4ca24366f8d3b6ad6b01e394d0ead04a707ec9ee4e76fdb4d2",
+  "method": "Intersect parsed linearized XY moves with a cutter-radius disk around each tab station, then evaluate the deepest Z within that interval. This checks the center of each bridge.",
+  "tabs": [
+    {
+      "xy_mm": [
+        112.72029748133221,
+        65.07970251866777
+      ],
+      "maximum_modeled_depth_mm": 2.25,
+      "remaining_stock_mm": 1.0
+    },
+    {
+      "xy_mm": [
+        39.679702518667796,
+        65.07970251866777
+      ],
+      "maximum_modeled_depth_mm": 2.25,
+      "remaining_stock_mm": 1.0
+    },
+    {
+      "xy_mm": [
+        39.67970251866778,
+        138.1202974813322
+      ],
+      "maximum_modeled_depth_mm": 2.25,
+      "remaining_stock_mm": 1.0
+    },
+    {
+      "xy_mm": [
+        112.72029748133221,
+        138.12029748133222
+      ],
+      "maximum_modeled_depth_mm": 2.25,
+      "remaining_stock_mm": 1.0
+    }
+  ]
+}

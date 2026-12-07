@@ -1,0 +1,58 @@
+{
+  "programSha256": "8ed650c3d340a5b2e1473f1169c72272ce923c1b8746be49bad4f09c661a0d2a",
+  "releaseStatus": "Approved design. Complete Pine physical preflight.",
+  "bundle": "Fine V-bit engraving",
+  "preview_report_sha256": "05abb01750882b02382ffaf4b88365d5a744b0a2f50ab7556c0971ad5daf6796",
+  "tool": {
+    "type": "V-bit"
+  },
+  "workOrigin": "G54 lower-left stock, stock top Z0",
+  "freecad_version": [
+    "1",
+    "1",
+    "4",
+    "20260928 (Git shallow)",
+    "Unknown",
+    "2026/09/28 13:46:34",
+    "(HEAD detached at 4fd3bf320)",
+    "4fd3bf320d9566a27e60069fc8387448aaa3a094"
+  ],
+  "motion": {
+    "commands": 25800,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -0.5
+      },
+      "max": {
+        "x": 119.3688054,
+        "y": 149.8982592,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 27752.112774031546,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 18807.481346592267,
+    "feed_distance_mm": 20029.881346592156,
+    "plunge_distance_mm": 1222.400000000012,
+    "rapid_distance_mm": 14676.757906109879,
+    "rapid_xy_distance_mm": 6401.35790610989,
+    "rapid_z_distance_mm": 8275.399999999869,
+    "rapid_segments": 5797,
+    "retract_count": 1410,
+    "nonzero_cut_segments": 74214,
+    "median_cut_segment_mm": 0.05506865609836101,
+    "p95_cut_segment_mm": 1.3695553103810418,
+    "cut_segments_at_most_0_1mm": 53580,
+    "cut_segments_at_most_0_1mm_percent": 72.19662058371736,
+    "cut_segments_at_most_0_25mm": 63741,
+    "cut_segments_at_most_0_25mm_percent": 85.88810736518717,
+    "cut_junctions": 72798,
+    "cut_junctions_at_least_90_degrees": 2136,
+    "cut_junctions_at_least_90_degrees_percent": 2.934146542487431,
+    "cut_junctions_at_least_135_degrees": 900,
+    "cut_junctions_at_least_135_degrees_percent": 1.2362977004862772,
+    "retracts_per_1000_commands": 54.651162790697676
+  }
+}

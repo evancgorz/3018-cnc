@@ -1,0 +1,222 @@
+{
+  "status": "preview-only",
+  "freecad_version": [
+    "1",
+    "1",
+    "4",
+    "20260928 (Git shallow)",
+    "Unknown",
+    "2026/09/28 13:46:34",
+    "(HEAD detached at 4fd3bf320)",
+    "4fd3bf320d9566a27e60069fc8387448aaa3a094"
+  ],
+  "plan_sha256": "575e666f8ae2ab6db19d2d3945a730f9d246c9866e8d898633197d2690c2e2bf",
+  "native_paths_sha256": "1ff7b0ff26dc162a75ac58158215bda9e14c8f454180fcb74bce42ab6b920637",
+  "preview_sha256": "2a7171f96b4a3c5bcc99082b743e3d2700951bb5f028db9a95a29d4013414c77",
+  "stock_mm": [
+    152.4,
+    203.2,
+    3.25
+  ],
+  "stages": [
+    {
+      "stage": "Fine V-bit engraving",
+      "checks_failed": [],
+      "geometry": {
+        "sweep_outside_stock_mm2": 0.0,
+        "sweep_area_mm2": 1315.0457803925203,
+        "footprint_note": "Conservative projected sweep. Variable depth and surface finish are not modeled.",
+        "target_overcut_beyond_0_04mm_mm2": 0.0,
+        "unreached_target_mm2_upper_sweep": 2.2461363887403083
+      },
+      "minimum_z_mm": -0.5,
+      "motion": {
+        "commands": 25794,
+        "bounds_mm": {
+          "min": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -0.5
+          },
+          "max": {
+            "x": 96.3988054,
+            "y": 101.5382592,
+            "z": 3.0
+          }
+        },
+        "feed_based_seconds": 6640.003626238192,
+        "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+        "cut_distance_mm": 18807.481346592274,
+        "feed_distance_mm": 20029.881346592178,
+        "plunge_distance_mm": 1222.400000000012,
+        "rapid_distance_mm": 14630.405152789408,
+        "rapid_xy_distance_mm": 6355.005152789431,
+        "rapid_z_distance_mm": 8275.399999999869,
+        "rapid_segments": 5795,
+        "retract_count": 1410,
+        "nonzero_cut_segments": 74214,
+        "median_cut_segment_mm": 0.055068656098368945,
+        "p95_cut_segment_mm": 1.369555310381049,
+        "cut_segments_at_most_0_1mm": 53580,
+        "cut_segments_at_most_0_1mm_percent": 72.19662058371736,
+        "cut_segments_at_most_0_25mm": 63741,
+        "cut_segments_at_most_0_25mm_percent": 85.88810736518717,
+        "cut_junctions": 72798,
+        "cut_junctions_at_least_90_degrees": 2136,
+        "cut_junctions_at_least_90_degrees_percent": 2.934146542487431,
+        "cut_junctions_at_least_135_degrees": 900,
+        "cut_junctions_at_least_135_degrees_percent": 1.2362977004862772,
+        "retracts_per_1000_commands": 54.66387531984182
+      }
+    },
+    {
+      "stage": "Broad flat-bit fill",
+      "checks_failed": [],
+      "geometry": {
+        "sweep_outside_stock_mm2": 0.0,
+        "sweep_area_mm2": 2046.8360920053515,
+        "footprint_note": "Conservative projected sweep. Variable depth and surface finish are not modeled.",
+        "target_overcut_beyond_0_04mm_mm2": 0.0,
+        "unreached_target_mm2_upper_sweep": 3.068119588705958
+      },
+      "minimum_z_mm": -0.5,
+      "motion": {
+        "commands": 1241,
+        "bounds_mm": {
+          "min": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -0.5
+          },
+          "max": {
+            "x": 101.1224999,
+            "y": 99.6927225762447,
+            "z": 3.0
+          }
+        },
+        "feed_based_seconds": 1099.0785701394468,
+        "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+        "cut_distance_mm": 2250.833128816527,
+        "feed_distance_mm": 2389.5831288165305,
+        "plunge_distance_mm": 138.75,
+        "rapid_distance_mm": 687.2659306416874,
+        "rapid_xy_distance_mm": 545.5159306416874,
+        "rapid_z_distance_mm": 141.75,
+        "rapid_segments": 136,
+        "retract_count": 41,
+        "nonzero_cut_segments": 5446,
+        "median_cut_segment_mm": 0.1458004115389778,
+        "p95_cut_segment_mm": 1.8769299554159193,
+        "cut_segments_at_most_0_1mm": 1670,
+        "cut_segments_at_most_0_1mm_percent": 30.664708042600072,
+        "cut_segments_at_most_0_25mm": 3928,
+        "cut_segments_at_most_0_25mm_percent": 72.12633125229526,
+        "cut_junctions": 5402,
+        "cut_junctions_at_least_90_degrees": 50,
+        "cut_junctions_at_least_90_degrees_percent": 0.9255831173639393,
+        "cut_junctions_at_least_135_degrees": 12,
+        "cut_junctions_at_least_135_degrees_percent": 0.22213994816734542,
+        "retracts_per_1000_commands": 33.037872683319904
+      }
+    },
+    {
+      "stage": "Hanger hole",
+      "checks_failed": [],
+      "geometry": {
+        "sweep_outside_stock_mm2": 0.0,
+        "sweep_area_mm2": 12.604675008626918,
+        "footprint_note": "Conservative projected sweep. Variable depth and surface finish are not modeled.",
+        "target_overcut_beyond_0_04mm_mm2": 0.0,
+        "unreached_target_mm2_upper_sweep": 0.0
+      },
+      "minimum_z_mm": -3.35,
+      "motion": {
+        "commands": 26,
+        "bounds_mm": {
+          "min": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.35
+          },
+          "max": {
+            "x": 53.64219209651963,
+            "y": 107.15219212012401,
+            "z": 3.0
+          }
+        },
+        "feed_based_seconds": 19.93808371309783,
+        "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+        "cut_distance_mm": 12.94554333838885,
+        "feed_distance_mm": 19.29554333838885,
+        "plunge_distance_mm": 6.35,
+        "rapid_distance_mm": 128.9798879094552,
+        "rapid_xy_distance_mm": 119.62988790945519,
+        "rapid_z_distance_mm": 9.35,
+        "rapid_segments": 5,
+        "retract_count": 1,
+        "nonzero_cut_segments": 390,
+        "median_cut_segment_mm": 0.034067671656249014,
+        "p95_cut_segment_mm": 0.03595911788123755,
+        "cut_segments_at_most_0_1mm": 390,
+        "cut_segments_at_most_0_1mm_percent": 100.0,
+        "cut_segments_at_most_0_25mm": 390,
+        "cut_segments_at_most_0_25mm_percent": 100.0,
+        "cut_junctions": 385,
+        "cut_junctions_at_least_90_degrees": 0,
+        "cut_junctions_at_least_90_degrees_percent": 0.0,
+        "cut_junctions_at_least_135_degrees": 0,
+        "cut_junctions_at_least_135_degrees_percent": 0.0,
+        "retracts_per_1000_commands": 38.46153846153846
+      }
+    },
+    {
+      "stage": "Tabbed outside profile",
+      "checks_failed": [],
+      "geometry": {
+        "sweep_outside_stock_mm2": 0.00012614304567065874,
+        "sweep_area_mm2": 1076.5341281830497,
+        "footprint_note": "Conservative projected sweep. Variable depth and surface finish are not modeled.",
+        "retained_part_overlap_beyond_0_04mm_mm2": 0.0
+      },
+      "minimum_z_mm": -3.349999,
+      "motion": {
+        "commands": 360,
+        "bounds_mm": {
+          "min": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.349999
+          },
+          "max": {
+            "x": 104.8762009590102,
+            "y": 113.78961791806064,
+            "z": 3.0
+          }
+        },
+        "feed_based_seconds": 874.0334261493621,
+        "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+        "cut_distance_mm": 1688.048344719034,
+        "feed_distance_mm": 1705.0328643566672,
+        "plunge_distance_mm": 5.42898027,
+        "rapid_distance_mm": 129.79002978286434,
+        "rapid_xy_distance_mm": 126.79002978286432,
+        "rapid_z_distance_mm": 3.0,
+        "rapid_segments": 2,
+        "retract_count": 0,
+        "nonzero_cut_segments": 1778,
+        "median_cut_segment_mm": 0.16228086908890113,
+        "p95_cut_segment_mm": 4.377118438665781,
+        "cut_segments_at_most_0_1mm": 508,
+        "cut_segments_at_most_0_1mm_percent": 28.571428571428573,
+        "cut_segments_at_most_0_25mm": 1055,
+        "cut_segments_at_most_0_25mm_percent": 59.336332958380204,
+        "cut_junctions": 1774,
+        "cut_junctions_at_least_90_degrees": 0,
+        "cut_junctions_at_least_90_degrees_percent": 0.0,
+        "cut_junctions_at_least_135_degrees": 0,
+        "cut_junctions_at_least_135_degrees_percent": 0.0,
+        "retracts_per_1000_commands": 0.0
+      }
+    }
+  ]
+}

@@ -31,3 +31,11 @@ config/live.json
 !/config/ui-preferences.json
 !/config/work-zero.json
 !/config/z-touch-plates.json
+
+# Keep generated files for the saved local CNC projects
+!/artifacts/
+/artifacts/*
+!/artifacts/automatic-continuations/
+!/artifacts/dome-riders/
+/artifacts/**/*.log
+/artifacts/**/__pycache__/

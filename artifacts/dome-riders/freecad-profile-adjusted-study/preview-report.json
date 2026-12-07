@@ -1,0 +1,72 @@
+{
+  "status": "preview-only",
+  "freecad_version": [
+    "1",
+    "1",
+    "4",
+    "20260928 (Git shallow)",
+    "Unknown",
+    "2026/09/28 13:46:34",
+    "(HEAD detached at 4fd3bf320)",
+    "4fd3bf320d9566a27e60069fc8387448aaa3a094"
+  ],
+  "plan_sha256": "f8c503247dc74fe254088eb7555821316f0756ce25b82f9e9333b1d31b485177",
+  "native_paths_sha256": "0bebbfeca6ca273ce91411e107dbde81487f88c0515d1f4826cf271a9dc62993",
+  "preview_sha256": "cb4085c48ee98906b60d4b9df82597067482473966452535724701eb2132cfe2",
+  "stock_mm": [
+    152.4,
+    203.2,
+    3.25
+  ],
+  "stages": [
+    {
+      "stage": "Tabbed outside profile",
+      "checks_failed": [],
+      "geometry": {
+        "sweep_outside_stock_mm2": 0.0,
+        "sweep_area_mm2": 1076.5341282466889,
+        "footprint_note": "Conservative projected sweep. Variable depth and surface finish are not modeled.",
+        "retained_part_overlap_beyond_0_04mm_mm2": 0.0
+      },
+      "minimum_z_mm": -3.349999,
+      "motion": {
+        "commands": 360,
+        "bounds_mm": {
+          "min": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.349999
+          },
+          "max": {
+            "x": 127.8462009590102,
+            "y": 162.14961791806064,
+            "z": 3.0
+          }
+        },
+        "feed_based_seconds": 581.6521135882388,
+        "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+        "cut_distance_mm": 1688.048344719031,
+        "feed_distance_mm": 1705.032864356665,
+        "plunge_distance_mm": 5.42898027,
+        "rapid_distance_mm": 181.54220001950134,
+        "rapid_xy_distance_mm": 178.54220001950134,
+        "rapid_z_distance_mm": 3.0,
+        "rapid_segments": 2,
+        "retract_count": 0,
+        "nonzero_cut_segments": 1778,
+        "median_cut_segment_mm": 0.16228086908890793,
+        "p95_cut_segment_mm": 4.377118438665786,
+        "cut_segments_at_most_0_1mm": 508,
+        "cut_segments_at_most_0_1mm_percent": 28.571428571428573,
+        "cut_segments_at_most_0_25mm": 1055,
+        "cut_segments_at_most_0_25mm_percent": 59.336332958380204,
+        "cut_junctions": 1774,
+        "cut_junctions_at_least_90_degrees": 0,
+        "cut_junctions_at_least_90_degrees_percent": 0.0,
+        "cut_junctions_at_least_135_degrees": 0,
+        "cut_junctions_at_least_135_degrees_percent": 0.0,
+        "retracts_per_1000_commands": 0.0
+      }
+    }
+  ]
+}

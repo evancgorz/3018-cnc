@@ -1,0 +1,58 @@
+{
+  "programSha256": "65e014a721591910033e92fb3d3dc4c7347c5b0a81044f330f114309fb9548e9",
+  "releaseStatus": "Approved design. Complete Pine physical preflight.",
+  "bundle": "Fine V-bit engraving",
+  "preview_report_sha256": "1ed1f82f237c40d99246dc0f16dbabe8827c8a2cd9edae202c292c5febb3a739",
+  "tool": {
+    "type": "V-bit"
+  },
+  "workOrigin": "Lower-left corner of operator-confirmed clear area; Z zero at stock top",
+  "freecad_version": [
+    "1",
+    "1",
+    "4",
+    "20260928 (Git shallow)",
+    "Unknown",
+    "2026/09/28 13:46:34",
+    "(HEAD detached at 4fd3bf320)",
+    "4fd3bf320d9566a27e60069fc8387448aaa3a094"
+  ],
+  "motion": {
+    "commands": 25799,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -0.5
+      },
+      "max": {
+        "x": 96.3988054,
+        "y": 101.5382592,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 6640.003626238192,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 18807.481346592274,
+    "feed_distance_mm": 20029.881346592178,
+    "plunge_distance_mm": 1222.400000000012,
+    "rapid_distance_mm": 14630.405152789408,
+    "rapid_xy_distance_mm": 6355.005152789431,
+    "rapid_z_distance_mm": 8275.399999999869,
+    "rapid_segments": 5797,
+    "retract_count": 1410,
+    "nonzero_cut_segments": 74214,
+    "median_cut_segment_mm": 0.055068656098368945,
+    "p95_cut_segment_mm": 1.369555310381049,
+    "cut_segments_at_most_0_1mm": 53580,
+    "cut_segments_at_most_0_1mm_percent": 72.19662058371736,
+    "cut_segments_at_most_0_25mm": 63741,
+    "cut_segments_at_most_0_25mm_percent": 85.88810736518717,
+    "cut_junctions": 72798,
+    "cut_junctions_at_least_90_degrees": 2136,
+    "cut_junctions_at_least_90_degrees_percent": 2.934146542487431,
+    "cut_junctions_at_least_135_degrees": 900,
+    "cut_junctions_at_least_135_degrees_percent": 1.2362977004862772,
+    "retracts_per_1000_commands": 54.65328113492771
+  }
+}

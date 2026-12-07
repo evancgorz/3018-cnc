@@ -1,0 +1,8 @@
+{
+  "programSha256": "f3e392fb268bdd0f02e54c1cf447521887ef9499d76281cbf4cb1e58e36e2663",
+  "releaseStatus": "Connection recovery; reconfirm physical setup and work zero before start",
+  "bundle": "Dome Riders V-bit recovery",
+  "sourceSha256": "f89fc84a0106c5942a54f4ff895fc33d80848ccacdda178ee2f790d71c4968e8",
+  "acknowledgedCommands": 4697,
+  "sourceReplayIndex": 4661
+}

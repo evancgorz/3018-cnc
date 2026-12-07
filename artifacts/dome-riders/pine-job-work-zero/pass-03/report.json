@@ -1,0 +1,58 @@
+{
+  "programSha256": "d5d1ddf6c502de15d5daa811db8adb08e2eb68b834cee0a277772d8aa5077619",
+  "releaseStatus": "Approved design. Complete Pine physical preflight.",
+  "bundle": "Hanger hole",
+  "preview_report_sha256": "1ed1f82f237c40d99246dc0f16dbabe8827c8a2cd9edae202c292c5febb3a739",
+  "tool": {
+    "type": "Flat endmill"
+  },
+  "workOrigin": "Lower-left corner of operator-confirmed clear area; Z zero at stock top",
+  "freecad_version": [
+    "1",
+    "1",
+    "4",
+    "20260928 (Git shallow)",
+    "Unknown",
+    "2026/09/28 13:46:34",
+    "(HEAD detached at 4fd3bf320)",
+    "4fd3bf320d9566a27e60069fc8387448aaa3a094"
+  ],
+  "motion": {
+    "commands": 31,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -3.35
+      },
+      "max": {
+        "x": 53.64219209651963,
+        "y": 107.15219212012401,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 19.93808371309783,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 12.94554333838885,
+    "feed_distance_mm": 19.29554333838885,
+    "plunge_distance_mm": 6.35,
+    "rapid_distance_mm": 128.9798879094552,
+    "rapid_xy_distance_mm": 119.62988790945519,
+    "rapid_z_distance_mm": 9.35,
+    "rapid_segments": 7,
+    "retract_count": 1,
+    "nonzero_cut_segments": 390,
+    "median_cut_segment_mm": 0.034067671656249014,
+    "p95_cut_segment_mm": 0.03595911788123755,
+    "cut_segments_at_most_0_1mm": 390,
+    "cut_segments_at_most_0_1mm_percent": 100.0,
+    "cut_segments_at_most_0_25mm": 390,
+    "cut_segments_at_most_0_25mm_percent": 100.0,
+    "cut_junctions": 385,
+    "cut_junctions_at_least_90_degrees": 0,
+    "cut_junctions_at_least_90_degrees_percent": 0.0,
+    "cut_junctions_at_least_135_degrees": 0,
+    "cut_junctions_at_least_135_degrees_percent": 0.0,
+    "retracts_per_1000_commands": 32.25806451612903
+  }
+}

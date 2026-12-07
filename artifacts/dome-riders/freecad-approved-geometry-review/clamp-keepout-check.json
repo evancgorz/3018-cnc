@@ -1,0 +1,52 @@
+{
+  "status": "offline geometric check",
+  "required_entry_work_xy_mm": [
+    76.2,
+    101.6
+  ],
+  "stock_edge_keepout_mm": 10,
+  "largest_cutter_radius_mm": 1.5875,
+  "stages": [
+    {
+      "stage": "Broad flat-bit fill",
+      "centerline_bounds_xy_mm": [
+        28.3075001,
+        124.0924999,
+        53.7075,
+        148.05272257624472
+      ],
+      "minimum_centerline_distance_to_keepout_mm": 18.3075001
+    },
+    {
+      "stage": "Fine V-bit engraving",
+      "centerline_bounds_xy_mm": [
+        31.0169632,
+        119.3688054,
+        58.7850001,
+        149.8982592
+      ],
+      "minimum_centerline_distance_to_keepout_mm": 21.0169632
+    },
+    {
+      "stage": "Hanger hole",
+      "centerline_bounds_xy_mm": [
+        75.78780788705616,
+        76.61219209651964,
+        101.6,
+        155.512192120124
+      ],
+      "minimum_centerline_distance_to_keepout_mm": 37.687807879875976
+    },
+    {
+      "stage": "Tabbed outside profile",
+      "centerline_bounds_xy_mm": [
+        24.55968623,
+        127.8462009590102,
+        49.95276716553427,
+        162.14961791806064
+      ],
+      "minimum_centerline_distance_to_keepout_mm": 14.553799040989801
+    }
+  ],
+  "limitations": "Pine linearized arc geometry. Operator must position inside clear area before start and account for holder envelope. Assumes clamps remain inside edge strip."
+}

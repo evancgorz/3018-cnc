@@ -1,0 +1,13 @@
+{
+  "staging_work_xy_mm": [
+    76.2,
+    101.6
+  ],
+  "stock_edge_keepout_mm": 10,
+  "minimum_cutter_clearance_mm": {
+    "Broad flat-bit fill": 16.7200001,
+    "Fine V-bit engraving": 19.4294632,
+    "Hanger hole": 36.10030787987598,
+    "Tabbed outside profile": 12.966299040989801
+  }
+}

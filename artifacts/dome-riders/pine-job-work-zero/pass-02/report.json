@@ -1,0 +1,58 @@
+{
+  "programSha256": "811ae51da2770a562ea588b276b48461a52f399e6fd8762d7d16b02305d24212",
+  "releaseStatus": "Approved design. Complete Pine physical preflight.",
+  "bundle": "Broad flat-bit fill",
+  "preview_report_sha256": "1ed1f82f237c40d99246dc0f16dbabe8827c8a2cd9edae202c292c5febb3a739",
+  "tool": {
+    "type": "Flat endmill"
+  },
+  "workOrigin": "Lower-left corner of operator-confirmed clear area; Z zero at stock top",
+  "freecad_version": [
+    "1",
+    "1",
+    "4",
+    "20260928 (Git shallow)",
+    "Unknown",
+    "2026/09/28 13:46:34",
+    "(HEAD detached at 4fd3bf320)",
+    "4fd3bf320d9566a27e60069fc8387448aaa3a094"
+  ],
+  "motion": {
+    "commands": 1246,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -0.5
+      },
+      "max": {
+        "x": 101.1224999,
+        "y": 99.6927225762447,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 1099.0785701394468,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 2250.833128816527,
+    "feed_distance_mm": 2389.5831288165305,
+    "plunge_distance_mm": 138.75,
+    "rapid_distance_mm": 687.2659306416874,
+    "rapid_xy_distance_mm": 545.5159306416874,
+    "rapid_z_distance_mm": 141.75,
+    "rapid_segments": 138,
+    "retract_count": 41,
+    "nonzero_cut_segments": 5446,
+    "median_cut_segment_mm": 0.1458004115389778,
+    "p95_cut_segment_mm": 1.8769299554159193,
+    "cut_segments_at_most_0_1mm": 1670,
+    "cut_segments_at_most_0_1mm_percent": 30.664708042600072,
+    "cut_segments_at_most_0_25mm": 3928,
+    "cut_segments_at_most_0_25mm_percent": 72.12633125229526,
+    "cut_junctions": 5402,
+    "cut_junctions_at_least_90_degrees": 50,
+    "cut_junctions_at_least_90_degrees_percent": 0.9255831173639393,
+    "cut_junctions_at_least_135_degrees": 12,
+    "cut_junctions_at_least_135_degrees_percent": 0.22213994816734542,
+    "retracts_per_1000_commands": 32.90529695024077
+  }
+}

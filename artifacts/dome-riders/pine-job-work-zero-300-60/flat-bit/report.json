@@ -1,0 +1,68 @@
+{
+  "programSha256": "637207596ffc784649b3f05e0457b3d47a48ce2e8b374013207aff6d320fe156",
+  "releaseStatus": "Approved cutting stages combined in the same order; complete Pine physical preflight",
+  "bundle": "Dome Riders flat-bit fill, hole and profile",
+  "tool": {
+    "type": "Flat endmill",
+    "diameterMm": 3.175
+  },
+  "workOrigin": "Lower-left corner of clear area; Z zero at stock top",
+  "stages": [
+    {
+      "file": "pass-02/02.nc",
+      "operation": "Broad flat-bit fill",
+      "sha256": "811ae51da2770a562ea588b276b48461a52f399e6fd8762d7d16b02305d24212",
+      "preview_report_sha256": "2c2de009216d942972752a9238f7c756d5962ae1a9b747ca4d944578ca144858"
+    },
+    {
+      "file": "pass-03/03.nc",
+      "operation": "Hanger hole",
+      "sha256": "d5d1ddf6c502de15d5daa811db8adb08e2eb68b834cee0a277772d8aa5077619",
+      "preview_report_sha256": "2c2de009216d942972752a9238f7c756d5962ae1a9b747ca4d944578ca144858"
+    },
+    {
+      "file": "pass-04/04.nc",
+      "operation": "Tabbed outside profile",
+      "sha256": "6ff2a7e19a503029918e25283cdbdb77eb6c873a1657c236f09a3785ec478871",
+      "preview_report_sha256": "2c2de009216d942972752a9238f7c756d5962ae1a9b747ca4d944578ca144858"
+    }
+  ],
+  "motion": {
+    "commands": 1632,
+    "bounds_mm": {
+      "min": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -3.35
+      },
+      "max": {
+        "x": 104.8762009590102,
+        "y": 113.78961791806064,
+        "z": 3.0
+      }
+    },
+    "feed_based_seconds": 1990.7664937901245,
+    "estimate_limits": "Excludes acceleration and junction slowing; rapid feed assumed 3000 mm/min.",
+    "cut_distance_mm": 3951.827016874013,
+    "feed_distance_mm": 4113.911536511648,
+    "plunge_distance_mm": 150.52898027,
+    "rapid_distance_mm": 831.8565377433863,
+    "rapid_xy_distance_mm": 683.7565377433863,
+    "rapid_z_distance_mm": 148.1,
+    "rapid_segments": 147,
+    "retract_count": 42,
+    "nonzero_cut_segments": 7614,
+    "median_cut_segment_mm": 0.1440526616145477,
+    "p95_cut_segment_mm": 3.6038154442789434,
+    "cut_segments_at_most_0_1mm": 2568,
+    "cut_segments_at_most_0_1mm_percent": 33.72734436564224,
+    "cut_segments_at_most_0_25mm": 5373,
+    "cut_segments_at_most_0_25mm_percent": 70.56737588652483,
+    "cut_junctions": 7561,
+    "cut_junctions_at_least_90_degrees": 50,
+    "cut_junctions_at_least_90_degrees_percent": 0.6612881893929374,
+    "cut_junctions_at_least_135_degrees": 12,
+    "cut_junctions_at_least_135_degrees_percent": 0.158709165454305,
+    "retracts_per_1000_commands": 25.735294117647058
+  }
+}
