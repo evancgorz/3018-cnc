@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "machines": {
+    "16c0f71b-f47e-52a4-8eb8-531a0f3fb157": {
+      "x": 25.552,
+      "y": 30.688,
+      "z": -35.863,
+      "confirmed_axes": [
+        "X",
+        "Y",
+        "Z"
+      ]
+    }
+  }
+}

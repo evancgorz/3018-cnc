@@ -1,0 +1,16 @@
+{
+  "machine_id": "16c0f71b-f47e-52a4-8eb8-531a0f3fb157",
+  "current_sha256": "aaa0aa712dc5efd10fe42824f914c4344ae883f61c28b4a48d51581bd523ce78",
+  "original_sha256": "5ffda5983b4e27da3ed9f57dbe40628f2be2eec0ac890078c3a9d3b41b23b80e",
+  "original_path": "C:\\Github\\3018-cnc\\projects\\dome-riders\\v4\\pine-job\\dome-riders-v4-vbit.nc",
+  "source_offset": 41850,
+  "preamble_commands": 4,
+  "attempts": 7,
+  "chain_id": "9c3f5398f7a544c783394511a8e07080",
+  "tool_context": "{\"axes\": {\"X\": {\"active_low\": true, \"debounce_ms\": 5.0, \"hard_limit\": false, \"input_pin\": \"X1\", \"max_override\": null, \"positive_direction\": -1, \"switch_end\": \"min\", \"switch_mode\": \"single\"}, \"Y\": {\"active_low\": true, \"debounce_ms\": 5.0, \"hard_limit\": false, \"input_pin\": \"Y1\", \"max_override\": null, \"positive_direction\": -1, \"switch_end\": \"min\", \"switch_mode\": \"single\"}, \"Z\": {\"active_low\": true, \"debounce_ms\": 5.0, \"hard_limit\": false, \"input_pin\": \"Z1\", \"max_override\": null, \"positive_direction\": -1, \"switch_end\": \"max\", \"switch_mode\": \"single\"}}, \"controller\": \"grbl_1_1\", \"machine_id\": \"16c0f71b-f47e-52a4-8eb8-531a0f3fb157\", \"metadata\": {}, \"name\": \"Two Trees TTC 3018\", \"probes\": [{\"active_low\": true, \"enabled\": true, \"fast_feed\": 100.0, \"input_pin\": \"P\", \"kind\": \"movable_z_plate\", \"max_search\": 30.0, \"plate_thickness\": 19.37, \"retract\": 2.0, \"safe_retract\": 2.0, \"slow_feed\": 25.0, \"tolerance\": 0.05, \"tool_radius\": 0.0}], \"safe_z\": 30.0, \"schema_version\": 1, \"spindle\": {\"max_rpm\": 12000.0, \"present\": true, \"supports_speed_command\": true}, \"steppers\": {\"disable_when_idle\": false, \"enable_control\": false, \"present\": true}, \"travel_x\": 290.0, \"travel_y\": 170.0, \"travel_z\": 40.0}",
+  "saved_zero": [
+    25.552,
+    30.688,
+    -35.863
+  ]
+}

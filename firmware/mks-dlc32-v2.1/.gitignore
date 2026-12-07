@@ -6,3 +6,8 @@ local-settings-backup/
 chip-backups/
 sources/
 __pycache__/
+
+!/local-settings-backup/
+/local-settings-backup/*
+!/local-settings-backup/automatic-continuation.json
+!/local-settings-backup/work-zero.json
