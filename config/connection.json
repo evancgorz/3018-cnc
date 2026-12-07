@@ -1,0 +1,6 @@
+{
+  "wifi_host": "192.168.86.31",
+  "wifi_port": 23,
+  "preferred_transport": "USB serial",
+  "usb_port": "COM6"
+}

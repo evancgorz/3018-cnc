@@ -18,3 +18,16 @@ config/live.json
 /job-recovery.json
 /config/*.json
 !/config/*.example.json
+
+# Preserve local machine profiles and preferences
+!/config/automatic-continuation-preference.json
+!/config/automatic-continuation.json
+!/config/connection.json
+!/config/homing-declarations.json
+!/config/live.json
+!/config/machine-profile.json
+!/config/machines.json
+!/config/step-prepare.json
+!/config/ui-preferences.json
+!/config/work-zero.json
+!/config/z-touch-plates.json

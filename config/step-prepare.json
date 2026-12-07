@@ -1,0 +1,15 @@
+{
+  "orientation": "Top (XY)",
+  "zero_location": "Lower-left",
+  "tool_diameter": 0.75,
+  "passes": 2,
+  "max_stepdown": 0.5,
+  "safe_z": 1.0,
+  "cut_feed": 400.0,
+  "plunge_feed": 300.0,
+  "spindle_rpm": 1000,
+  "breakthrough": 0.2,
+  "tab_count": 2,
+  "tab_width": 4.0,
+  "tab_height": 0.8
+}
